@@ -82,25 +82,25 @@ namespace Cosmic
 
         // Egamma = virtual_photon_random(360., 650.) * MeV;
         // Egamma = virtual_photon_random(400., 640.) * MeV;
-        Egamma = virtual_photon_random(0.5 * Ebeam, 0.8 * Ebeam) * MeV;
+        Egamma = virtual_photon_random(0.5 * Ebeam0, 0.8 * Ebeam0) * MeV;
         //  Egamma = virtual_photon_random(150., 780.) * MeV;
         // Egamma = virtual_photon_random(20., 780.) * MeV;
 
         //  Egamma = 0.;
         //  Egamma = virtual_photon_random(350., 680.) * MeV;
 
-        kinetic_energy = Ebeam * MeV - Egamma;
+        kinetic_energy = Ebeam0 * MeV - Egamma;
 
         if (1)
         {
             if (G4UniformRand() > 0.5)
             {
                 //  kinetic_energy = (G4UniformRand() > 0.5) ? 160.0 * MeV : 400.0 * MeV;
-                kinetic_energy = Ebeam * MeV - Egamma;
+                kinetic_energy = Ebeam0 * MeV - Egamma;
             }
             else
             {
-                kinetic_energy = Ebeam * MeV;
+                kinetic_energy = Ebeam0 * MeV;
             }
         }
 
@@ -166,7 +166,8 @@ namespace Cosmic
         initial_momentum_direction.rotate(phi_BR, initial_momentum_direction_old);
         alpha_GEM = initial_momentum_direction.getTheta();
 
-        theta_GEM = asin(((Ebeam * MeV / kinetic_energy)) * (sin(alpha0_GEM) + sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
+        theta_GEM =
+            asin(((Ebeam0 * MeV / kinetic_energy)) * (sin(alpha0_GEM) + sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
         initial_momentum_direction = G4ThreeVector(sin(theta_GEM), 0.0, cos(theta_GEM));
 
 
@@ -301,14 +302,14 @@ namespace Cosmic
         kinetic_energy = Electron_4vec_final.getT() - Me * MeV;
         // kinetic_energy = sqrt(pow(Electron_4vec_final.getV().mag(),2.) + pow(Me * MeV,2.))  - Me * MeV;
 
-        if (kinetic_energy_initial == (Ebeam * MeV)) // для энергии пучка не делаем размазку тормозным излучением
+        if (kinetic_energy_initial == (Ebeam0 * MeV)) // для энергии пучка не делаем размазку тормозным излучением
         {
             initial_momentum_direction = initial_momentum_direction_old;
             kinetic_energy = kinetic_energy_initial;
         }
 
 
-        if (false and (kinetic_energy_initial != (Ebeam * MeV)))
+        if (false and (kinetic_energy_initial != (Ebeam0 * MeV)))
         {
             G4cerr << "initial_kinetic_energy = " << kinetic_energy_initial
                    << " final_kinetic_energy = " << kinetic_energy
@@ -340,7 +341,7 @@ namespace Cosmic
 
         // для генерации за магнитом D1
         //  if (0)
-        if (kinetic_energy == Ebeam * MeV)
+        if (kinetic_energy == Ebeam0 * MeV)
         {
             //  kinetic_energy = 150 * MeV;
             kinetic_energy = 800 * MeV;
@@ -369,7 +370,7 @@ namespace Cosmic
             //  alpha_GEM = G4RandGauss::shoot(alpha0_GEM,  sigma_alpha_GEM);
             alpha_GEM = alpha0_GEM;
             theta_GEM =
-                asin(((Ebeam * MeV / kinetic_energy)) * (sin(alpha0_GEM) + sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
+                asin(((Ebeam0 * MeV / kinetic_energy)) * (sin(alpha0_GEM) + sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
 
             initial_momentum_direction = G4ThreeVector(-sin(alpha_GEM), 0.0, cos(alpha_GEM));
             // initial_momentum_direction +=dir_BR;  // размазка тормозным излучение
@@ -378,7 +379,7 @@ namespace Cosmic
             initial_momentum_direction.rotate(phi_BR, initial_momentum_direction_old);
             alpha_GEM = initial_momentum_direction.getTheta();
             theta_GEM =
-                asin(((Ebeam * MeV / kinetic_energy)) * (sin(alpha0_GEM) + sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
+                asin(((Ebeam0 * MeV / kinetic_energy)) * (sin(alpha0_GEM) + sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
             initial_momentum_direction = G4ThreeVector(-sin(theta_GEM), 0.0, cos(theta_GEM));
         }
         //  G4cerr << "!!! = " << (X0_GEM + X_GEM ) / mm << G4endl;
@@ -405,7 +406,7 @@ namespace Cosmic
         fParticleGun->SetParticlePosition(initial_pos);
         fParticleGun->SetParticleMomentumDirection((PhotonBr_4vec.getV()).unit());
 
-        if (kinetic_energy_initial == (Ebeam * MeV)) // рисуем тормозные фотоны только от пучка
+        if (kinetic_energy_initial == (Ebeam0 * MeV)) // рисуем тормозные фотоны только от пучка
         {
             fParticleGun->SetParticlePosition(initial_pos_in_cell);
             auto rot_vec = G4ThreeVector(0.0, 0.0, 1.0);

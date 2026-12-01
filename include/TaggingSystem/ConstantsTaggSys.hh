@@ -22,10 +22,16 @@ constexpr G4double Z1_GEM = 130.0 * mm;
 constexpr G4double L1_GEM = 83.0 * mm;
 constexpr G4double L2_GEM = 83.0 * mm;
 constexpr G4double L_GEM = 166.0 * mm;
+
 constexpr G4double X00_GEM = 2.0 * mm; // добавка к вертикальной координате
 constexpr G4double X10_GEM = 32.0 * mm + X00_GEM;
 constexpr G4double X20_GEM = 38.0 * mm + X00_GEM;
 constexpr G4double X30_GEM = 63.0 * mm + X00_GEM;
+
+constexpr G4double Y00_GEM = 0.0 * mm; // добавка к горизонтальной координате
+constexpr G4double Y10_GEM = 16.7 * mm + Y00_GEM;
+constexpr G4double Y20_GEM = 15.5 * mm + Y00_GEM;
+constexpr G4double Y30_GEM = 18.8 * mm + Y00_GEM;
 
 constexpr G4double DENSITY_LO = 1.032; // scintill. density - for light output calculation
 

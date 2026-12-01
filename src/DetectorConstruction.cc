@@ -3664,14 +3664,14 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         //   FieldGradientQF = 0.;
         //   FieldGradientQD = 0.;
 
-        FieldD2_y *= -(Ebeam * MeV / (800. * MeV)); // чем выше энергия пучка, тем выше поле
-        FieldD2_add_y *= -(Ebeam * MeV / (800. * MeV));
+        FieldD2_y *= -(Ebeam0 * MeV / (800. * MeV)); // чем выше энергия пучка, тем выше поле
+        FieldD2_add_y *= -(Ebeam0 * MeV / (800. * MeV));
 
-        FieldD1_y *= -(Ebeam * MeV / (800. * MeV));
-        FieldD3_y *= -(Ebeam * MeV / (800. * MeV));
+        FieldD1_y *= -(Ebeam0 * MeV / (800. * MeV));
+        FieldD3_y *= -(Ebeam0 * MeV / (800. * MeV));
 
-        FieldGradientQF *= -(Ebeam * MeV / (800. * MeV));
-        FieldGradientQD *= -(Ebeam * MeV / (800. * MeV));
+        FieldGradientQF *= -(Ebeam0 * MeV / (800. * MeV));
+        FieldGradientQD *= -(Ebeam0 * MeV / (800. * MeV));
 
         G4double fMinStep = 0.1 * mm; // minimal step of 1 mm is default
         G4bool allLocal = true;

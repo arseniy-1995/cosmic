@@ -376,7 +376,7 @@ const G4double mu_proton = 2.79285;
 #define alpha_em 1./137.035989561 // ?????????? ?????? ?????????
 #define charge_e 1.6021773349 // ????? ?????????, ????????? e-19 ??????
     constexpr G4double l_zz_cell = 40.0; // длина (полная) накопительной ячейки, см
-    constexpr G4double Ebeam = 800.0;  // Энергия электронов, МэВ
+constexpr G4double Ebeam0 = 800.0; // Энергия электронов, МэВ
 
 #ifdef RUN21
     constexpr G4double delta_add_counter = 5.0; //добавляем несколько см, чтобы захватить большую площадь счетчика

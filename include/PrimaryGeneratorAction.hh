@@ -503,11 +503,11 @@ namespace Cosmic
             if (zz_cell < 0)
                 coeff_target = (l_zz_cell / 2. + zz_cell) / pow(l_zz_cell / 2., 2.);
 
-            G4double rc = 1. + (2. * Ebeam / Md) * pow(sin(theta_e / 2.), 2.); // ?????? ??????
-            G4double Q2 = 4. * pow(Ebeam, 2.) * pow(sin(theta_e / 2.), 2.) / rc; // ???????? ????????
+            G4double rc = 1. + (2. * Ebeam0 / Md) * pow(sin(theta_e / 2.), 2.); // ?????? ??????
+            G4double Q2 = 4. * pow(Ebeam0, 2.) * pow(sin(theta_e / 2.), 2.) / rc; // ???????? ????????
             G4double Qf2 = Q2 / pow(Fm, 2.);
 
-            G4double energy_e = Ebeam / rc;
+            G4double energy_e = Ebeam0 / rc;
 
             G4double nu = Q2 / (4. * Md * Md);
             G4double epsilon = (1. + nu) * pow(tan(theta_e / 2.), 2.);
@@ -521,14 +521,14 @@ namespace Cosmic
             G4double B = (4. / 3.) * nu * (1. + nu) * pow(Gm, 2.);
             G4double S = A + B * pow(tan(theta_e / 2.), 2.);
 
-            G4double gamma_electron = Ebeam / Me;
+            G4double gamma_electron = Ebeam0 / Me;
             G4double beta_electron = sqrt(1. - 1. / pow(gamma_electron, 2.0));
 
             // pow(cos(theta_e / 2.), 2.)
 
             G4double Mt = (pow(alpha_em * Fm, 2.) * 10000. / 4.) *
                 (1. - pow(beta_electron, 2.) * pow(sin(theta_e / 2.), 2.)) * S /
-                (rc * pow(sin(theta_e / 2.), 4.) * pow(Ebeam, 2.));
+                (rc * pow(sin(theta_e / 2.), 4.) * pow(Ebeam0, 2.));
             // Mott cross-Section , mkb
 
             // G4cout << "deuteron Q2 [Gev^2] = " << Q2 / 1e6  << " S = " << S << G4endl;
@@ -540,10 +540,10 @@ namespace Cosmic
             G4double T22 = -pow(Gm, 2.) * nu / (2. * sqrt(3.) * S);
 
             G4double q3md =
-                sqrt(pow(Ebeam, 2.) + pow(energy_e, 2.) -
-                     2. * Ebeam * energy_e * cos(theta_e)); // вектор передачи от начального электрона к конечному
-            G4double cos_theta_otdachi = (pow(q3md, 2.) + pow(Ebeam, 2.) - pow(energy_e, 2.)) /
-                (2. * q3md * Ebeam); // косинус угла между векторами по теореме косинусов
+                sqrt(pow(Ebeam0, 2.) + pow(energy_e, 2.) -
+                     2. * Ebeam0 * energy_e * cos(theta_e)); // вектор передачи от начального электрона к конечному
+            G4double cos_theta_otdachi = (pow(q3md, 2.) + pow(Ebeam0, 2.) - pow(energy_e, 2.)) /
+                (2. * q3md * Ebeam0); // косинус угла между векторами по теореме косинусов
             G4double theta_otdachi =
                 acos(cos_theta_otdachi); // угол дейтрона отдачи для формулы поляризованного сечения
 
@@ -582,13 +582,13 @@ namespace Cosmic
             if (zz_cell < 0)
                 coeff_target = (l_zz_cell / 2. + zz_cell) / pow(l_zz_cell / 2., 2.);
 
-            G4double rc = 1. + (2. * Ebeam / Mass) * pow(sin(theta_e / 2.), 2.); // фактор отдачи
+            G4double rc = 1. + (2. * Ebeam0 / Mass) * pow(sin(theta_e / 2.), 2.); // фактор отдачи
             // G4double Q2 = 4. * pow(Ebeam, 2.) * pow(sin(theta_e / 2.), 2.) / rc; // ???????? ????????
 
 
-            G4double energy_e = Ebeam / rc; // после рассеяния
+            G4double energy_e = Ebeam0 / rc; // после рассеяния
 
-            G4double Q2 = 4. * Ebeam * energy_e * pow(sin(theta_e / 2.), 2.);
+            G4double Q2 = 4. * Ebeam0 * energy_e * pow(sin(theta_e / 2.), 2.);
             G4double Qf2 = Q2 / pow(Fm, 2.);
             G4double nu = Q2 / (4. * Mass * Mass);
             G4double epsilon = (1. + nu) * pow(tan(theta_e / 2.), 2.);
@@ -606,14 +606,14 @@ namespace Cosmic
 
             G4double S = A + B * pow(tan(theta_e / 2.), 2.);
 
-            G4double gamma_electron = Ebeam / Me;
+            G4double gamma_electron = Ebeam0 / Me;
             G4double beta_electron = sqrt(1. - 1. / pow(gamma_electron, 2.0));
 
             // pow(cos(theta_e / 2.), 2.)
 
             G4double Mt = (pow(alpha_em * Fm, 2.) * 10000. / 4.) *
                 (1. - pow(beta_electron, 2.) * pow(sin(theta_e / 2.), 2.)) * S /
-                (rc * pow(sin(theta_e / 2.), 4.) * pow(Ebeam, 2.));
+                (rc * pow(sin(theta_e / 2.), 4.) * pow(Ebeam0, 2.));
             // Mott cross-Section , mkb
 
 
@@ -624,10 +624,10 @@ namespace Cosmic
             //   G4cout << "proton Q2 [Gev^2] = " << Q2 / 1e6  << " S = " << S << G4endl;
 
             G4double q3md =
-                sqrt(pow(Ebeam, 2.) + pow(energy_e, 2.) -
-                     2. * Ebeam * energy_e * cos(theta_e)); // вектор передачи от начального электрона к конечному
-            G4double cos_theta_otdachi = (pow(q3md, 2.) + pow(Ebeam, 2.) - pow(energy_e, 2.)) /
-                (2. * q3md * Ebeam); // косинус угла между векторами по теореме косинусов
+                sqrt(pow(Ebeam0, 2.) + pow(energy_e, 2.) -
+                     2. * Ebeam0 * energy_e * cos(theta_e)); // вектор передачи от начального электрона к конечному
+            G4double cos_theta_otdachi = (pow(q3md, 2.) + pow(Ebeam0, 2.) - pow(energy_e, 2.)) /
+                (2. * q3md * Ebeam0); // косинус угла между векторами по теореме косинусов
             G4double theta_otdachi =
                 acos(cos_theta_otdachi); // угол дейтрона отдачи для формулы поляризованного сечения
 
@@ -659,7 +659,7 @@ namespace Cosmic
 
             /////
 
-            G4double Eelectron_initial = Ebeam; // кин энергия электрона в ЛСО
+            G4double Eelectron_initial = Ebeam0; // кин энергия электрона в ЛСО
 
             G4double Pe_initial_z = sqrt(Eelectron_initial * (Eelectron_initial + 2. * Me)); // импульс электрона по z
             G4ThreeVector Pe_vec_initial(0., 0., Pe_initial_z);
@@ -1061,7 +1061,7 @@ namespace Cosmic
 
             //   G4cout << "proton Q2 [Gev^2] = " << Q2 / 1e6  << " S = " << S << G4endl;
 
-            G4double q3md = sqrt(pow(Ebeam, 2.) + pow(Eelectron_final, 2.) -
+            G4double q3md = sqrt(pow(Ebeam0, 2.) + pow(Eelectron_final, 2.) -
                                  2. * Eelectron_initial * Eelectron_final *
                                      cos(theta_e)); // вектор передачи от начального электрона к конечному
             G4double cos_theta_otdachi = (pow(q3md, 2.) + pow(Eelectron_initial, 2.) - pow(Eelectron_final, 2.)) /

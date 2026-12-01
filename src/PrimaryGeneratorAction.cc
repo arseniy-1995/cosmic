@@ -811,9 +811,9 @@ namespace Cosmic {
 
         // Returns
         theta_electron = theta_e_temp;
-        G4double rc = 1. + 2. * Ebeam * pow(sin(theta_electron / 2.), 2.) / Md; // фактор отдачи
-        energy_deuteron = (1. - 1. / rc) * Ebeam; // кин энергия дейтрона
-        energy_electron = Ebeam / rc; // энергия электрона после рассеяния
+        G4double rc = 1. + 2. * Ebeam0 * pow(sin(theta_electron / 2.), 2.) / Md; // фактор отдачи
+        energy_deuteron = (1. - 1. / rc) * Ebeam0; // кин энергия дейтрона
+        energy_electron = Ebeam0 / rc; // энергия электрона после рассеяния
         theta_deuteron = atan(sin(theta_electron) / (rc - cos(theta_electron)));
         phi_electron = phi_e_temp;
         phi_deuteron = M_PI - phi_electron;
@@ -967,9 +967,9 @@ namespace Cosmic {
 
         // Returns
         theta_electron = theta_e_temp;
-        G4double rc = 1. + 2. * Ebeam * pow(sin(theta_electron / 2.), 2.) / Md; // фактор отдачи
-        energy_deuteron = (1. - 1. / rc) * Ebeam; // кин энергия дейтрона
-        energy_electron = Ebeam / rc; // энергия электрона после рассеяния
+        G4double rc = 1. + 2. * Ebeam0 * pow(sin(theta_electron / 2.), 2.) / Md; // фактор отдачи
+        energy_deuteron = (1. - 1. / rc) * Ebeam0; // кин энергия дейтрона
+        energy_electron = Ebeam0 / rc; // энергия электрона после рассеяния
         theta_deuteron = atan(sin(theta_electron) / (rc - cos(theta_electron)));
         phi_electron = (G4UniformRand() > 0.5)
                            ? phi_e_temp
@@ -1092,9 +1092,9 @@ namespace Cosmic {
 
         // Returns
         theta_electron = theta_e_temp;
-        G4double rc = 1. + 2. * Ebeam * pow(sin(theta_electron / 2.), 2.) / Mp; // фактор отдачи
-        energy_proton = (1. - 1. / rc) * Ebeam; // кин энергия протона
-        energy_electron = Ebeam / rc; // энергия электрона после рассеяния
+        G4double rc = 1. + 2. * Ebeam0 * pow(sin(theta_electron / 2.), 2.) / Mp; // фактор отдачи
+        energy_proton = (1. - 1. / rc) * Ebeam0; // кин энергия протона
+        energy_electron = Ebeam0 / rc; // энергия электрона после рассеяния
         theta_proton = atan(sin(theta_electron) / (rc - cos(theta_electron)));
         phi_electron = (G4UniformRand() > 0.5)
             ? phi_e_temp
@@ -1303,9 +1303,9 @@ namespace Cosmic {
 
                 G4double rc = 0.;
 
-                rc = 1. + 2. * Ebeam * pow(sin(theta_electron / 2.), 2.) / Mp; // фактор отдачи
-                energy_proton = (1. - 1. / rc) * Ebeam; // кин энергия протона
-                energy_electron = Ebeam / rc; // энергия электрона после рассеяния
+                rc = 1. + 2. * Ebeam0 * pow(sin(theta_electron / 2.), 2.) / Mp; // фактор отдачи
+                energy_proton = (1. - 1. / rc) * Ebeam0; // кин энергия протона
+                energy_electron = Ebeam0 / rc; // энергия электрона после рассеяния
                 theta_proton = atan(sin(theta_electron) / (rc - cos(theta_electron)));
 
                 // phi_electron = phi_e_temp + M_PI;
@@ -1340,9 +1340,9 @@ namespace Cosmic {
 
             G4double rc = 0.;
 
-            rc = 1. + 2. * Ebeam * pow(sin(theta_electron / 2.), 2.) / Md; // фактор отдачи
-            energy_deuteron = (1. - 1. / rc) * Ebeam; // кин энергия протона
-            energy_electron = Ebeam / rc; // энергия электрона после рассеяния
+            rc = 1. + 2. * Ebeam0 * pow(sin(theta_electron / 2.), 2.) / Md; // фактор отдачи
+            energy_deuteron = (1. - 1. / rc) * Ebeam0; // кин энергия протона
+            energy_electron = Ebeam0 / rc; // энергия электрона после рассеяния
 
             theta_deuteron = atan(sin(theta_electron) / (rc - cos(theta_electron)));
 
@@ -1478,8 +1478,8 @@ namespace Cosmic {
         p4vector electron, deuteron, p0;
         G4double md = 1875.63, ra = 3.14159 / 180.;
 
-        p0.e() = md + Ebeam;
-        p0.z() = Ebeam;
+        p0.e() = md + Ebeam0;
+        p0.z() = Ebeam0;
         // electron.e()=Ebeam-ed;
         electron.e() = energy_electron;
         electron.x() = electron.e() * sin(theta_electron) * sin(phi_electron);
@@ -1575,8 +1575,8 @@ namespace Cosmic {
         p4vector electron, deuteron, p0;
         G4double md = 1875.63, ra = 3.14159 / 180.;
 
-        p0.e() = md + Ebeam;
-        p0.z() = Ebeam;
+        p0.e() = md + Ebeam0;
+        p0.z() = Ebeam0;
         // electron.e()=Ebeam-ed;
 
         electron.e() = energy_electron;
@@ -1680,8 +1680,8 @@ namespace Cosmic {
         p4vector electron, proton, p0;
         G4double mp = 938.2720881629, ra = 3.14159 / 180.;
 
-        p0.e() = mp + Ebeam;
-        p0.z() = Ebeam;
+        p0.e() = mp + Ebeam0;
+        p0.z() = Ebeam0;
         // electron.e()=Ebeam-ed;
         electron.e() = energy_electron;
         electron.x() = electron.e() * sin(theta_electron) * sin(phi_electron);
@@ -1781,8 +1781,8 @@ namespace Cosmic {
         p4vector electron, proton, deuteron, p0;
         // G4double mp = 938.2720881629, ra = 3.14159 / 180.;
 
-        p0.e() = Mp + Ebeam;
-        p0.z() = Ebeam;
+        p0.e() = Mp + Ebeam0;
+        p0.z() = Ebeam0;
 
         // electron.e()=Ebeam-ed;
         electron.e() = energy_electron;
