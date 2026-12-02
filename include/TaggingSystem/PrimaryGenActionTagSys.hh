@@ -122,6 +122,7 @@ namespace Cosmic
 
             G4int nofParticles = 1;
             fParticleGun = new G4ParticleGun(nofParticles);
+            fParticleGun_add = new G4ParticleGun(nofParticles);
         }
         ~ClassGeneratorActionTaggSys() {}
 
@@ -140,6 +141,7 @@ namespace Cosmic
 
         BetheHeitlerGenerator *event_br = nullptr;
         G4ParticleGun *fParticleGun = nullptr;
+        G4ParticleGun *fParticleGun_add = nullptr;
     };
 
 

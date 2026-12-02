@@ -58,6 +58,7 @@ namespace Cosmic
     {
 
         fParticleGun->SetNumberOfParticles(1);
+        fParticleGun_add->SetNumberOfParticles(1);
 
         G4double xx_cell = 0.0, yy_cell = 0.0, zz_cell = 0.0;
 
@@ -401,23 +402,23 @@ namespace Cosmic
 
 
         G4ParticleDefinition *gamma_particle = particleTable->FindParticle("gamma");
-        fParticleGun->SetParticleDefinition(gamma_particle);
-        fParticleGun->SetParticleEnergy(energy_Br);
-        fParticleGun->SetParticlePosition(initial_pos);
-        fParticleGun->SetParticleMomentumDirection((PhotonBr_4vec.getV()).unit());
+        fParticleGun_add->SetParticleDefinition(gamma_particle);
+        fParticleGun_add->SetParticleEnergy(energy_Br);
+        fParticleGun_add->SetParticlePosition(initial_pos);
+        fParticleGun_add->SetParticleMomentumDirection((PhotonBr_4vec.getV()).unit());
 
         if (kinetic_energy_initial == (Ebeam0 * MeV)) // рисуем тормозные фотоны только от пучка
         {
-            fParticleGun->SetParticlePosition(initial_pos_in_cell);
+            fParticleGun_add->SetParticlePosition(initial_pos_in_cell);
             auto rot_vec = G4ThreeVector(0.0, 0.0, 1.0);
             rot_vec.rotateY(-alpha0_GEM);
             //  rot_vec.rotateY(-5 * degree);
             auto PhotonBr_4vec_from_Ebeam = G4LorentzVector();
             PhotonBr_4vec_from_Ebeam.setVectMag(PhotonBr_3vec, 0.);
             PhotonBr_4vec_from_Ebeam.rotateUz(rot_vec.unit());
-            fParticleGun->SetParticleMomentumDirection((PhotonBr_4vec_from_Ebeam.getV()).unit());
-            //  fParticleGun->SetParticleMomentumDirection(rot_vec);
-            //   fParticleGun->GeneratePrimaryVertex(event);
+            fParticleGun_add->SetParticleMomentumDirection((PhotonBr_4vec_from_Ebeam.getV()).unit());
+            //  fParticleGun_add->SetParticleMomentumDirection(rot_vec);
+            fParticleGun_add->GeneratePrimaryVertex(event);
         }
     }
 
