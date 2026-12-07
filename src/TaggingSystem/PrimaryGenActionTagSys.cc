@@ -152,7 +152,6 @@ namespace Cosmic
         phi_BR = event_br->photon_phi;
 
 
-        G4ThreeVector dir_BR(0.0, 0.0, 1.0);
         dir_BR.setTheta(theta_BR);
         // dir_BR.setTheta(alpha0_GEM+theta_BR);
         dir_BR.setPhi(phi_BR);
@@ -245,7 +244,7 @@ namespace Cosmic
         Electron_4vec_initial.setVectMag(Electron_3vec_initial, Me * MeV);
 
         // фотон тормозного излучения
-        G4double Pgamma_br = energy_Br;
+        Pgamma_br = energy_Br;
 
         // PhotonBr_3vec.setTheta(theta_BR);
         // PhotonBr_3vec.setPhi(phi_BR);

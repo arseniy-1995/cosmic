@@ -141,6 +141,8 @@ namespace Cosmic
         G4double GetYYCell() { return yy_cell; }
         G4double GetZZCell() { return zz_cell; }
 
+        G4ThreeVector Getdir_BR() { return dir_BR; }
+        G4double GetPgamma_br() { return Pgamma_br; }
 
     private:
         G4double virtual_photon_distrib(G4double);
@@ -153,6 +155,9 @@ namespace Cosmic
         G4double xx_cell = 0.0;
         G4double yy_cell = 0.0;
         G4double zz_cell = 0.;
+
+        G4ThreeVector dir_BR = G4ThreeVector(0.0, 0.0, 1.0);
+        G4double Pgamma_br = 0.;
     };
 
 
