@@ -688,15 +688,15 @@ namespace Cosmic
 
 
         new G4PVPlacement(rot2_for_world_target,
-                          G4ThreeVector(0.06 * cm, 0., Zvac_tube2_vepp3 / 2 + deltaZvac_tube_vepp3 + 41.0 * cm),
+                          G4ThreeVector(0.16 * cm, 0., Zvac_tube2_vepp3 / 2 + deltaZvac_tube_vepp3 + 41.0 * cm),
                           vac_tube2_vepp3_log, "vac_tube2_vepp3", fWorldLV, false, -1, fCheckOverlaps);
         new G4PVPlacement(rot2_for_world_target,
-                          G4ThreeVector(0.8 * cm + 0.6 * cm, 0.,
+                          G4ThreeVector(0.8 * cm + 0.8 * cm, 0.,
                                         Zvac_tube22_vepp3 / 2 + Zvac_tube2_vepp3 + deltaZvac_tube_vepp3 + 14.7 * cm +
                                             41.0 * cm + 1.6 * cm),
                           vac_tube22_out_vepp3_log, "vac_tube22_vepp3_out", fWorldLV, false, -1, fCheckOverlaps);
         new G4PVPlacement(0,
-                          G4ThreeVector(0.8 * cm + 1.9 * cm, 0.,
+                          G4ThreeVector(0.8 * cm + 1.82 * cm, 0.,
                                         Zvac_tube23_vepp3 / 2 + Zvac_tube2_vepp3 + Zvac_tube22_vepp3 +
                                             deltaZvac_tube_vepp3 + 14.7 * cm + 41.0 * cm + 1.6 * cm + 14.8 * cm),
                           vac_tube23_out_vepp3_log, "vac_tube23_vepp3_out", fWorldLV, false, -1, fCheckOverlaps);
@@ -1191,7 +1191,7 @@ namespace Cosmic
         Vols2 = new G4SubtractionSolid(
             "Vols2", Vols1, eltub,
             G4Transform3D(Rotate270X,
-                          G4ThreeVector(x_pos - 1.15 * cm, -(b_trap->GetYHalfLength1() - 3. * mm / 2.), 0.)));
+                          G4ThreeVector(x_pos - 1.05 * cm, -(b_trap->GetYHalfLength1() - 3. * mm / 2.), 0.)));
 
         Volume_log = new G4LogicalVolume(Vols2, Steel, "Volume_log", 0, 0, 0);
         new G4PVPlacement(0, G4ThreeVector(), Volume_log, "dndnstream_vac", VolVac, false, 0);

@@ -108,9 +108,9 @@ namespace Cosmic
         // kinetic_energy = (G4UniformRand() > 0.5) ? 160.0 * MeV : 400.0 * MeV;
         // kinetic_energy = (G4UniformRand() > 0.5) ? 0.2 * Ebeam * MeV : 0.5 * Ebeam * MeV;
 
-        // kinetic_energy = 800 * MeV;
+        kinetic_energy = 800 * MeV;
 
-        // kinetic_energy = Ebeam * MeV;
+        //  kinetic_energy = Ebeam0 * MeV;
 
         // kinetic_energy = 350.0 * MeV;
         //  kinetic_energy = 200.0 * MeV;
@@ -348,12 +348,28 @@ namespace Cosmic
             kinetic_energy = 800 * MeV;
             initial_pos = G4ThreeVector(2.6 * cm + G4RandGauss::shoot(0., Xsigma_beam),
                                         G4RandGauss::shoot(0., Ysigma_beam), -80. * cm);
+
             // initial_pos = G4ThreeVector(2.5 * cm, 0.0 * cm, -80. * cm);
             initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
             // initial_momentum_direction +=dir_BR;  // размазка тормозным излучением
             //  auto initial_momentum_direction_old =  G4ThreeVector(initial_momentum_direction);
             // initial_momentum_direction.rotateY(theta_BR);
             // initial_momentum_direction.rotate(phi_BR, initial_momentum_direction_old);
+
+            // перед D2
+            initial_pos = G4ThreeVector(0, 0, 32.5 * cm);
+            // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
+            initial_momentum_direction = G4ThreeVector(-sin(alpha0_GEM), 0.0, cos(alpha0_GEM));
+
+            // перед D3
+            initial_pos = G4ThreeVector(15.0 * mm, 0, 125.0 * cm);
+            // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
+            initial_momentum_direction = G4ThreeVector(sin(theta0_GEM), 0.0, cos(theta0_GEM));
+
+            // перед D1
+            initial_pos = G4ThreeVector(26.0 * mm, 0, -76.0 * cm);
+            // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
+            initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
         }
 
         // для генерации за магнитом D3

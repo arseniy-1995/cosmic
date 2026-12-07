@@ -3651,18 +3651,26 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         // G4double FieldD2_y =  -0.699 * tesla; // мои оценки
         //  G4double FieldD2_y =  -0.79 * tesla; // из программы Мишнева 19.75 kGs для 2 GeV
         //  G4double FieldD2_y =  -0.765 * tesla; // из сайта ВЭПП-3 0.765 или 0.752
-        G4double FieldD2_y = -0.88 * tesla; // подгон поля, чтобы электроны вылетали через берилиевое окно
-        G4double FieldD2_add_y = -0.88 * tesla; // добавочное поле на краях магнита
+        // G4double FieldD2_y = -0.88 * tesla; // подгон поля, чтобы электроны вылетали через берилиевое окно
+        // G4double FieldD2_y =  -0.61 * tesla; // оценка поля из трекинга GEANT, чтобы была корреляция по энергии
+        G4double FieldD2_y =
+            -0.70074 * tesla; // поле, чтобы пучок выходил точно при 47 мрад при запущенном под улом - 37 mrad
 
-        G4double FieldD1_y = 0.91 * tesla; // из программы Мишнева 22.76 kGs для 2 GeV
-        G4double FieldD3_y = 0.88 * tesla; // из программы Мишнева 21.27 kGs для 2 GeV
+        G4double FieldD2_add_y = FieldD2_y; // добавочное поле на краях магнита
+
+
+        // G4double FieldD1_y = 0.91 * tesla; // из программы Мишнева 22.76 kGs для 2 GeV
+       // G4double FieldD3_y = 0.88 * tesla; // из программы Мишнева 21.27 kGs для 2 GeV
+        G4double FieldD1_y =  0.8218 * tesla; //  поле, чтобы пучок выходил точно при -37 мрад при запущенном под улом 0 mrad
+        G4double FieldD3_y =  0.8655 * tesla; //  поле, чтобы пучок выходил точно при 0 мрад при запущенном под улом 47 mrad
 
         G4double FieldGradientQF = 0.176 * tesla / cm; // 0.44 для 2 GeV
         G4double FieldGradientQD = -0.176 * tesla / cm;
         // G4double FieldGradientQF = 0.44 * tesla / cm; // 0.44 для 2 GeV
         // G4double FieldGradientQD = -0.44 * tesla / cm;
-        //   FieldGradientQF = 0.;
-        //   FieldGradientQD = 0.;
+
+        FieldGradientQF = 0.;
+        FieldGradientQD = 0.;
 
         FieldD2_y *= -(Ebeam0 * MeV / (800. * MeV)); // чем выше энергия пучка, тем выше поле
         FieldD2_add_y *= -(Ebeam0 * MeV / (800. * MeV));
