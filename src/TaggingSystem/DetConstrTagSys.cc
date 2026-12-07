@@ -1443,7 +1443,7 @@ namespace Cosmic
         BGO_log->SetVisAttributes(BGO_VisAtt);
 
         z_pos = z_wall;
-        z_pos += dz / 2 + 3 * mm - 0.6 * cm;
+        z_pos += dz / 2 + 3 * mm - 3.0 * cm - 0.6 * cm;
 
         x_pos = -(ubox->GetXHalfLength() + 3.0 * cm);
 
