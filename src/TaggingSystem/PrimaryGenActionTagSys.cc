@@ -83,7 +83,8 @@ namespace Cosmic
 
         // Egamma = virtual_photon_random(360., 650.) * MeV;
         // Egamma = virtual_photon_random(400., 640.) * MeV;
-        Egamma = virtual_photon_random(0.5 * Ebeam0, 0.8 * Ebeam0) * MeV;
+        // Egamma = virtual_photon_random(0.5 * Ebeam0, 0.8 * Ebeam0) * MeV;
+        Egamma = virtual_photon_random(0.52 * Ebeam0, 0.9 * Ebeam0) * MeV;
         //  Egamma = virtual_photon_random(150., 780.) * MeV;
         // Egamma = virtual_photon_random(20., 780.) * MeV;
 
