@@ -30,6 +30,9 @@
 #include "G4SubtractionSolid.hh"
 #include "G4Tubs.hh"
 
+
+#include "G4UserLimits.hh"
+
 #include "G4MultiUnion.hh"
 #include "G4Transform3D.hh"
 
@@ -521,6 +524,14 @@ namespace Cosmic
         // Cell_log->SetVisAttributes();
         vol_phys = new G4PVPlacement(0, G4ThreeVector(0., 0., 0.), Cell_log, "Cell_in", fWorldLV_rot, false, -1,
                                      fCheckOverlaps);
+
+
+        // 1. Определяем максимальную длину шага (например, 0.1 мм)
+        G4double maxStep = 0.1 * mm;
+        G4UserLimits *stepLimit = new G4UserLimits(maxStep);
+
+        // 2. Применяем ограничение к нужному логическому объему
+        Cell_log->SetUserLimits(stepLimit);
 
 
 #endif // CELL
@@ -1868,8 +1879,9 @@ namespace Cosmic
             box_gap_all_log, "GEMgap3", box_GEM_log, false, 0, fCheckOverlaps);
 
 
-        new G4PVPlacement(&Rotate180Y, G4ThreeVector(0., 0., 0.), box_GEM_log, "GEM_allFrame_phys", box_all_log, false,
-                          0, fCheckOverlaps);
+        new G4PVPlacement(&Rotate180Y,
+                          G4ThreeVector(0., 0., -2.0 * mm + vbox_all->GetZHalfLength() - vbox->GetZHalfLength()),
+                          box_GEM_log, "GEM_allFrame_phys", box_all_log, false, 0, fCheckOverlaps);
 
 
         auto rot = new G4RotationMatrix();

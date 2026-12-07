@@ -135,6 +135,13 @@ namespace Cosmic
         G4ThreeVector GenVertex(G4double, G4double, G4double,
                                 G4double); //  метод генерации точки вылета из пучка по гауссу
 
+        G4double GetEgamma() { return Egamma; }
+        G4ThreeVector GetVertex() { return G4ThreeVector(xx_cell, yy_cell, zz_cell); }
+        G4double GetXXCell() { return xx_cell; }
+        G4double GetYYCell() { return yy_cell; }
+        G4double GetZZCell() { return zz_cell; }
+
+
     private:
         G4double virtual_photon_distrib(G4double);
 
@@ -142,6 +149,10 @@ namespace Cosmic
         BetheHeitlerGenerator *event_br = nullptr;
         G4ParticleGun *fParticleGun = nullptr;
         G4ParticleGun *fParticleGun_add = nullptr;
+        G4double Egamma = 0.;
+        G4double xx_cell = 0.0;
+        G4double yy_cell = 0.0;
+        G4double zz_cell = 0.;
     };
 
 

@@ -60,7 +60,7 @@ namespace Cosmic
         fParticleGun->SetNumberOfParticles(1);
         fParticleGun_add->SetNumberOfParticles(1);
 
-        G4double xx_cell = 0.0, yy_cell = 0.0, zz_cell = 0.0;
+        // G4double xx_cell = 0.0, yy_cell = 0.0, zz_cell = 0.0;
 
         G4ThreeVector initial_pos(0.0, 0.0, 0.0);
         G4ThreeVector initial_momentum_direction(0.0, 0.0, 0.0);
@@ -78,7 +78,7 @@ namespace Cosmic
         G4double kinetic_energy = 100. * MeV;
 
 
-        G4double Egamma = 400. * MeV;
+        Egamma = 400. * MeV;
 
 
         // Egamma = virtual_photon_random(360., 650.) * MeV;
@@ -106,24 +106,27 @@ namespace Cosmic
         }
 
         // kinetic_energy = (G4UniformRand() > 0.5) ? 160.0 * MeV : 400.0 * MeV;
-        // kinetic_energy = (G4UniformRand() > 0.5) ? 0.2 * Ebeam * MeV : 0.5 * Ebeam * MeV;
+        // kinetic_energy = (G4UniformRand() > 0.5) ? 0.2 * Ebeam0 * MeV : 0.5 * Ebeam0 * MeV;
 
-        kinetic_energy = 800 * MeV;
+        // kinetic_energy = 800 * MeV;
 
-        //  kinetic_energy = Ebeam0 * MeV;
+        // kinetic_energy = 0.2 * Ebeam0 * MeV;
+        // kinetic_energy = 0.5 * Ebeam0 * MeV;
+
+        kinetic_energy = Ebeam0 * MeV;
 
         // kinetic_energy = 350.0 * MeV;
         //  kinetic_energy = 200.0 * MeV;
 
         // небольшая размазка, которая зависит от энергии пучка
-        // alpha_GEM = G4RandGauss::shoot(alpha0_GEM, 2.0* (1. - kinetic_energy/ (Ebeam * MeV)) * mrad);
-        // если E=Ebeam, alpha_GEM=alpha0_GEM
-        // если E=0.5*Ebeam, alpha_GEM=alpha0_GEM +- 1.0 mrad
-        // если E=0.2*Ebeam, alpha_GEM=alpha0_GEM +- 0.8 mrad
+        // alpha_GEM = G4RandGauss::shoot(alpha0_GEM, 2.0* (1. - kinetic_energy/ (Ebeam0 * MeV)) * mrad);
+        // если E=Ebeam0, alpha_GEM=alpha0_GEM
+        // если E=0.5*Ebeam0, alpha_GEM=alpha0_GEM +- 1.0 mrad
+        // если E=0.2*Ebeam0, alpha_GEM=alpha0_GEM +- 0.8 mrad
 
         // или по формуле для тормозного излучения
         // G4double sigma_alpha_GEM = ((Me * MeV) / kinetic_energy) * rad;
-        //  if (kinetic_energy == Ebeam * MeV) sigma_alpha_GEM = 0.;
+        //  if (kinetic_energy == Ebeam0 * MeV) sigma_alpha_GEM = 0.;
         //  alpha_GEM = G4RandGauss::shoot(alpha0_GEM,  sigma_alpha_GEM);
 
         // генерируем вектор тормозного фотона
@@ -157,7 +160,7 @@ namespace Cosmic
 
         // для генерации за магнитом D2
         alpha_GEM = alpha0_GEM;
-        // theta_GEM = asin(((Ebeam*MeV /kinetic_energy))*(sin(alpha0_GEM)+sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
+        // theta_GEM = asin(((Ebeam0*MeV /kinetic_energy))*(sin(alpha0_GEM)+sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
 
         initial_momentum_direction = G4ThreeVector(-sin(alpha_GEM), 0.0, cos(alpha_GEM));
         // initial_momentum_direction +=dir_BR;  // размазка тормозным излучением
@@ -199,16 +202,27 @@ namespace Cosmic
         // initial_pos = G4ThreeVector(0.0, 0.0, 0.0);
 
         G4double Xbeam = 0., Ybeam = 0.;
-        // initial_pos = G4ThreeVector(0.0, 0.0, 0. * cm);
+        G4double Xsigma_beam_ = Xsigma_beam;
+        G4double Ysigma_beam_ = Ysigma_beam;
+        // Xsigma_beam_ = 0.;
+        // Ysigma_beam_ = 0.;
+        //  initial_pos = G4ThreeVector(0.0, 0.0, 0. * cm);
         //  initial_pos = G4ThreeVector(xx_cell, yy_cell, zz_cell);
-        auto initial_pos_in_cell = GenVertex(Xbeam, Ybeam, Xsigma_beam, Ysigma_beam);
+        auto initial_pos_in_cell = GenVertex(Xbeam, Ybeam, Xsigma_beam_, Ysigma_beam_);
         initial_pos_in_cell.rotateY(-alpha0_GEM); // поворот ячейки
+
+        xx_cell = initial_pos_in_cell.getX();
+        yy_cell = initial_pos_in_cell.getY();
+        zz_cell = initial_pos_in_cell.getZ();
 
         initial_pos = initial_pos_in_cell;
 
+        // initial_pos = G4ThreeVector(0. + 5.0 * mm, 0.,0.);
 
         alpha_GEM = alpha0_GEM;
         initial_momentum_direction = G4ThreeVector(-sin(alpha_GEM), 0.0, cos(alpha_GEM));
+        //  initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
+
 
         G4LorentzVector Electron_4vec_initial(0, 0, 0, 0); // электрон до тормозного изулучения
         G4ThreeVector Electron_3vec_initial(0.0, 0.0, 1.0); // импульс
@@ -222,8 +236,9 @@ namespace Cosmic
 
         // электрон до тормозного излучения
         G4double Pe_initial = sqrt(kinetic_energy * (kinetic_energy + 2. * Me * MeV)); // модуль импульс электрона
-        Electron_3vec_initial.setTheta(initial_momentum_direction.getTheta());
-        Electron_3vec_initial.setPhi(initial_momentum_direction.getPhi());
+        // Electron_3vec_initial.setTheta(initial_momentum_direction.getTheta());
+        // Electron_3vec_initial.setPhi(initial_momentum_direction.getPhi());
+        Electron_3vec_initial = initial_momentum_direction;
         Electron_3vec_initial.setMag(Pe_initial);
         // Electron_4vec_initial.setVect(Pe_vec_initial);
         // Electron_4vec_initial.setE(Eelectron_initial + Me); // полная энергия
@@ -297,6 +312,7 @@ namespace Cosmic
 
         initial_momentum_direction_old = G4ThreeVector(initial_momentum_direction);
         Electron_4vec_final = Electron_4vec_initial - PhotonBr_4vec; // вычетание четырех векторов
+        // Electron_4vec_final = Electron_4vec_initial;
         Electron_3vec_final = Electron_4vec_final.getV();
         initial_momentum_direction = Electron_3vec_final.unit(); // нормализуем
         G4double kinetic_energy_initial = kinetic_energy;
@@ -342,7 +358,7 @@ namespace Cosmic
 
         // для генерации за магнитом D1
         //  if (0)
-        if (kinetic_energy == Ebeam0 * MeV)
+        if (true and (kinetic_energy == Ebeam0 * MeV))
         {
             //  kinetic_energy = 150 * MeV;
             kinetic_energy = 800 * MeV;
@@ -356,20 +372,20 @@ namespace Cosmic
             // initial_momentum_direction.rotateY(theta_BR);
             // initial_momentum_direction.rotate(phi_BR, initial_momentum_direction_old);
 
-            // перед D2
-            initial_pos = G4ThreeVector(0, 0, 32.5 * cm);
+            // // перед D2
+            // initial_pos = G4ThreeVector(0, 0, 32.5 * cm);
+            // // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
+            // initial_momentum_direction = G4ThreeVector(-sin(alpha0_GEM), 0.0, cos(alpha0_GEM));
+            //
+            // // перед D3
+            // initial_pos = G4ThreeVector(15.0 * mm, 0, 125.0 * cm);
+            // // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
+            // initial_momentum_direction = G4ThreeVector(sin(theta0_GEM), 0.0, cos(theta0_GEM));
+            //
+            // // перед D1
+            // initial_pos = G4ThreeVector(26.0 * mm, 0, -76.0 * cm);
+            // // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
             // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
-            initial_momentum_direction = G4ThreeVector(-sin(alpha0_GEM), 0.0, cos(alpha0_GEM));
-
-            // перед D3
-            initial_pos = G4ThreeVector(15.0 * mm, 0, 125.0 * cm);
-            // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
-            initial_momentum_direction = G4ThreeVector(sin(theta0_GEM), 0.0, cos(theta0_GEM));
-
-            // перед D1
-            initial_pos = G4ThreeVector(26.0 * mm, 0, -76.0 * cm);
-            // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
-            initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
         }
 
         // для генерации за магнитом D3
@@ -383,7 +399,7 @@ namespace Cosmic
 
             // initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
             //   G4double sigma_alpha_GEM = ((Me * MeV) / kinetic_energy) * rad;
-            //  if (kinetic_energy == Ebeam * MeV) sigma_alpha_GEM = 0.;
+            //  if (kinetic_energy == Ebeam0 * MeV) sigma_alpha_GEM = 0.;
             //  alpha_GEM = G4RandGauss::shoot(alpha0_GEM,  sigma_alpha_GEM);
             alpha_GEM = alpha0_GEM;
             theta_GEM =

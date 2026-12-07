@@ -3335,10 +3335,13 @@ fVC_N[1].assign(fVC_N[1].size(), 0);
         analysisManager->FillNtupleDColumn(6, vertex_Energy_gamma / MeV);
         analysisManager->FillNtupleDColumn(7, vertex_number_reaction);
         analysisManager->FillNtupleDColumn(8, vertex_number_event);
+        G4AnalysisManager::Instance()->FillNtupleFColumn(1, 9, Egamma / MeV);
+        G4AnalysisManager::Instance()->FillNtupleFColumn(1, 10, xx_cell / cm);
+        G4AnalysisManager::Instance()->FillNtupleFColumn(1, 11, yy_cell / cm);
+        G4AnalysisManager::Instance()->FillNtupleFColumn(1, 12, zz_cell / cm);
 
 
-
-/// Trigger записи в файл
+        /// Trigger записи в файл
 
 
 #ifdef RUN21

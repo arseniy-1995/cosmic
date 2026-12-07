@@ -174,6 +174,11 @@ namespace Cosmic
             analysisManager->CreateNtupleFColumn(fCurrentNtupleId, "ThetaVertex", fEventAction->GetVertexTheta());
             analysisManager->CreateNtupleFColumn(fCurrentNtupleId, "PhiVertex", fEventAction->GetVertexPhi());
 
+            //  analysisManager->CreateNtupleFColumn(fCurrentNtupleId, "Egamma"); // column Id = 3 //
+            //  analysisManager->CreateNtupleFColumn(fCurrentNtupleId, "xx_cell"); // column Id = 3 //
+            //  analysisManager->CreateNtupleFColumn(fCurrentNtupleId, "yy_cell"); // column Id = 3 //
+            //  analysisManager->CreateNtupleFColumn(fCurrentNtupleId, "zz_cell"); // column Id = 3 //
+
             //   TO->Branch("nev",&nev,"nev/I");
             //   TO->Branch("nr",&nr,"nr/I");
             //   TO->Branch("eg",&Eg,"eg/F");

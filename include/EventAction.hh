@@ -1290,6 +1290,11 @@ namespace Cosmic {
         G4double vertex_theta, vertex_phi;
         G4double vertex_Pzz;
 
+        G4float Egamma = 0.;
+        G4float xx_cell = 0.;
+        G4float yy_cell = 0.;
+        G4float zz_cell = 0.;
+
         G4String drawFlag;
         G4int base_code;
 

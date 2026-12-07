@@ -3668,7 +3668,7 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         FieldGradientQF *= -(Ebeam0 * MeV / (800. * MeV));
         FieldGradientQD *= -(Ebeam0 * MeV / (800. * MeV));
 
-        G4double fMinStep = 0.1 * mm; // minimal step of 1 mm is default
+        G4double fMinStep = 0.05 * mm; // minimal step of 1 mm is default
         G4bool allLocal = true;
 
 #ifdef MAGNET_D2
