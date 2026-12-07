@@ -1008,9 +1008,9 @@ namespace Cosmic {
         rot_main_vol_start_time_detector->rotateZ(90. * degree);
         rot_main_vol_start_time_detector->rotateX(180. * degree);
 
-        pos_main_vol_start_time_detector =
-            G4ThreeVector((X30_GEM + fScintilStartTimeDetector_z - 1.5 * cm + 0.5 * cm - 2.0 * cm + 1.2 * cm), 0,
-                          L0_GEM + D_GEM + Z1_GEM + L_GEM + 2.0 * fScintilStartTimeDetector_y + 12. * mm);
+        pos_main_vol_start_time_detector = G4ThreeVector(
+            (X30_GEM + fScintilStartTimeDetector_z - 1.5 * cm + 0.5 * cm - 2.0 * cm + 2.4 * cm + 6.0 / 2 * cm), 0,
+            L0_GEM + D_GEM + Z1_GEM + L_GEM + 2.0 * fScintilStartTimeDetector_y + 12. * mm);
 
         // auto DetConstrStartTimeDet = new StartTimeDetector::DetectorConstruction();
 
