@@ -35,4 +35,31 @@ constexpr G4double Y30_GEM = 18.8 * mm + Y00_GEM;
 
 constexpr G4double DENSITY_LO = 1.032; // scintill. density - for light output calculation
 
+// магнитные поля
+
+// constexpr G4double FieldD2_y_const =  -0.55 * tesla;
+// constexpr G4double FieldD2_y_const =  -0.699 * tesla; // мои оценки
+// constexpr G4double FieldD2_y_const =  -0.79 * tesla; // из программы Мишнева 19.75 kGs для 2 GeV
+// constexpr G4double FieldD2_y_const =  -0.765 * tesla; // из сайта ВЭПП-3 0.765 или 0.752
+// constexpr G4double FieldD2_y_const =  -0.88 * tesla; // подгон поля, чтобы электроны вылетали через берилиевое окно
+// constexpr G4double FieldD2_y_const =  -0.61 * tesla; // оценка поля из трекинга GEANT, чтобы была корреляция по
+// энергии
+constexpr G4double FieldD2_y_const =
+    -0.70074 * tesla; // поле, чтобы пучок выходил точно при 47 мрад при запущенном под улом - 37 mrad
+
+constexpr G4double FieldD2_add_y_const = FieldD2_y_const; // добавочное поле на краях магнита
+
+// constexpr  G4double FieldD1_y_const =  0.91 * tesla; // из программы Мишнева 22.76 kGs для 2 GeV
+// constexpr  G4double FieldD3_y_const =  0.88 * tesla; // из программы Мишнева 21.27 kGs для 2 GeV
+constexpr G4double FieldD1_y_const =
+    0.8218 * tesla; //  поле, чтобы пучок выходил точно при -37 мрад при запущенном под улом 0 mrad
+constexpr G4double FieldD3_y_const =
+    0.8655 * tesla; //  поле, чтобы пучок выходил точно при 0 мрад при запущенном под улом 47 mrad
+
+constexpr G4double FieldGradientQF_const = 0.176 * tesla / cm; // 0.44 для 2 GeV
+constexpr G4double FieldGradientQD_const = -0.176 * tesla / cm;
+// constexpr G4double FieldGradientQF_const = 0.44 * tesla / cm; // 0.44 для 2 GeV
+// constexpr G4double FieldGradientQD_const = -0.44 * tesla / cm;
+
+
 #endif // COSMIC_CONSTANTSTAGGSYS_HH
