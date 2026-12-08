@@ -346,7 +346,7 @@ namespace Cosmic {
 #endif
 
 
-#ifndef isGENforTAGG
+#if not(defined(isGENforTAGG) or defined(isGenGENBOS_plus_ElectronGEM))
 
         if (GenbosBool == 0) {
 #ifdef isGenCosmic
