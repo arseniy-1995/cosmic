@@ -42,6 +42,7 @@
 #include "G4PhysListFactory.hh"
 #include "G4RadioactiveDecayPhysics.hh"
 #include "G4RunManagerFactory.hh"
+#include "G4StepLimiterPhysics.hh"
 #include "G4SteppingVerbose.hh"
 #include "G4UIExecutive.hh"
 #include "G4UIcommand.hh"
@@ -214,7 +215,7 @@ int main(int argc, char **argv) {
      //   physicsList->RegisterPhysics(opticalPhysics);
      //  physicsList->RegisterPhysics(radioactiveDecayPhysics);
      //    physicsList->RegisterPhysics(brPhysics); // тормозное излучение
-
+     physicsList->RegisterPhysics(new G4StepLimiterPhysics());
 
      ///
 
