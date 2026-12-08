@@ -83,7 +83,12 @@ namespace Cosmic {
         FileNum(0),
         // FileNum(G4Threading::G4GetThreadId()),
         EgMin(101 * MeV), EgMax(800 * MeV)
+
     {
+
+#ifdef isGenGENBOS
+        GenbosBool = 1;
+#endif
 
         // G4cerr<<"!!!!!!!!"<<G4Threading::G4GetThreadId()<< std::endl;
         G4int nofParticles = 1;

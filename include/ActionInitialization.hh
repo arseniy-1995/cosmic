@@ -38,16 +38,22 @@
 namespace Cosmic
 {
 
-/// Action initialization class.
+    class DetectorConstruction;
+
+    /// Action initialization class.
 
 class ActionInitialization : public G4VUserActionInitialization
 {
   public:
-    ActionInitialization();
+    ActionInitialization(DetectorConstruction *);
     ~ActionInitialization() override;
 
     void BuildForMaster() const override;
     void Build() const override;
+
+private:
+    DetectorConstruction *fDetector = nullptr;
+    DetectorConstruction *detconstr = nullptr;
 };
 
 }

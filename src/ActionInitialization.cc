@@ -31,6 +31,8 @@
 #include "EventAction.hh"
 #include "PrimaryGeneratorAction.hh"
 #include "RunAction.hh"
+#include "StackingAction.hh"
+#include "SteppingAction.hh"
 #include "TrackingAction.hh"
 
 // using namespace Cosmic;
@@ -40,8 +42,10 @@ namespace Cosmic
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-ActionInitialization::ActionInitialization()
-{}
+ActionInitialization::ActionInitialization(DetectorConstruction *det) : G4VUserActionInitialization(), fDetector(det)
+{
+    detconstr = det;
+}
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -68,14 +72,20 @@ void ActionInitialization::BuildForMaster() const
 void ActionInitialization::Build() const
 {
 
-   // G4AutoLock lock(&aMutex);
-    SetUserAction(new PrimaryGeneratorAction);
+    // PrimaryGeneratorAction *primary = new PrimaryGeneratorAction(detconstr);
+    PrimaryGeneratorAction *primary = new PrimaryGeneratorAction();
+
+    // G4AutoLock lock(&aMutex);
+    SetUserAction(primary);
 
     auto eventAction = new EventAction;
     SetUserAction(eventAction);
+    SteppingAction *stepping = new SteppingAction(fDetector, eventAction, primary);
 
     SetUserAction(new RunAction(eventAction));
     SetUserAction(new TrackingAction()); // нужно обязательно подключать, иначе зависает при рисовании траеторий
+
+    SetUserAction(stepping); // new SteppingAction(event)
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

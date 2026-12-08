@@ -154,23 +154,30 @@ namespace StartTimeDetector
 
 namespace Cosmic {
 
-// #define isGenCosmic
+    // генераторы
 
-    // #define isGenLQ
-    // #define isTrigLQ
+    // #define isGenCosmic
+// #define isGenLQ
 
     // #define isGenPNpair
     // #define isGenPPpair
 
 #define isGenElectronGEM
+// #define isGenGENBOS
 
+    // #define isGENforTAGG // это подключает прохождение пучка через систему мечения, а после генератор GENBOS и
+    // ElectronGEM
+
+    // триггеры
+
+// #define isTrigLQ
 // #define isTrigPN
 #define isTrigGEM
-    // #define isTrigCosmic
+// #define isTrigCosmic
 
     // #define isTrig_accept_all
 
-    constexpr G4int T2M_zanulenie[3] = {1, 1, 1}; // если 1, то зануления нет, 0 - зануление есть T20, T21, T22
+constexpr G4int T2M_zanulenie[3] = {1, 1, 1}; // если 1, то зануления нет, 0 - зануление есть T20, T21, T22
 
 #define SW(N) " " << std::setw(N)
 
@@ -346,6 +353,13 @@ namespace Cosmic {
 
     // FOR GENBOS
 
+#ifdef isGenGENBOS
+
+#define GENBOS
+
+#endif
+
+
 #define GENBOS
 
 #define PHIC    90.*0.0174532925199
@@ -353,6 +367,7 @@ namespace Cosmic {
 #define THDN 40. * 0.0174532925199
 #define XY_RAND
 #define VMAX 8
+
     constexpr G4double cell_z_size_2 = 20.0 * cm;
     constexpr G4double meanX_beam = 0., meanY_beam = 0.;
     // constexpr G4double Xsigma_beam = 0.7 * mm, Ysigma_beam = 0.3 * mm; //for 2GeV

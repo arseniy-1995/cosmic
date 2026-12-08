@@ -138,6 +138,13 @@ namespace Cosmic
         // set methods
         void SetRandomFlag(G4bool value);
 
+        G4double GetXXCell() { return xx_cell; }
+        G4double GetYYCell() { return yy_cell; }
+        G4double GetZZCell() { return zz_cell; }
+
+        G4ThreeVector Getdir_BR() { return dir_BR; }
+        G4double GetPgamma_br() { return Pgamma_br; }
+
         ///// FOR GENBOS
     public:
         void GenerateGenbos(G4Event *event); // for pn-generator GENBOS
@@ -237,6 +244,7 @@ namespace Cosmic
             kSphere ///< Upper hemisphere of a sphere centred at the origin.
         };
 
+
     private:
         G4ParticleGun *fParticleGun = nullptr; // G4 particle gun
         PrimaryGeneratorMessenger *gunMessenger; // messenger of this class
@@ -316,6 +324,12 @@ namespace Cosmic
         G4float *cy = new G4float[11]; //[np]
         G4float *cz = new G4float[11]; //[np]
 
+        G4double xx_cell = 0.;
+        G4double yy_cell = 0.;
+        G4double zz_cell = 0.;
+
+        G4ThreeVector dir_BR = G4ThreeVector(0., 0., 0.);
+        G4double Pgamma_br = 0.;
 
         TFDISTR_LQ *density_dsdo_LQ_ed_elastic_TFoam;
         TFoam *Foam;

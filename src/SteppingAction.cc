@@ -56,15 +56,17 @@
 
 #include "Constants.hh"
 #include "DetectorConstruction.hh"
+#include "PrimaryGeneratorAction.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 namespace Cosmic
 {
     // SteppingAction::SteppingAction()
-    SteppingAction::SteppingAction(DetectorConstruction *detector, EventAction *event) :
+    SteppingAction::SteppingAction(DetectorConstruction *detector, EventAction *event,
+                                   PrimaryGeneratorAction *primary) :
         G4UserSteppingAction(), fDetector(detector), fOneStepPrimaries(false), fVerbose(0), fEventAction(event),
-        time_before_scint(0), lenght_before_scint(0), time_before_ioniz(0)
+        fPrimary(primary), time_before_scint(0), lenght_before_scint(0), time_before_ioniz(0)
     {
         fSteppingMessenger = new SteppingMessenger(this);
 
@@ -122,7 +124,7 @@ namespace Cosmic
         // 1. Проверяем, что шаг завершился именно на границе объема
         if (postStepPoint->GetStepStatus() != fGeomBoundary)
         {
-            return;
+            // return;
         }
 
         // Получаем указатели на физические объемы до и после шага
@@ -138,6 +140,9 @@ namespace Cosmic
 
         G4String particleName = track0->GetDefinition()->GetParticleName();
         G4int trackID = track0->GetTrackID();
+
+        // Проверяем имя объема (физического или логического)
+        G4String volName = preVolume->GetName();
 
         // 2. Проверяем, что частица находилась в интересующем нас объеме (например, "TargetPV")
         // 3. Проверяем, что она действительно покинула его (или вышла за пределы мира)
@@ -176,6 +181,121 @@ namespace Cosmic
 
 
         /////
+
+        // изменяем траекторию первоначального пучка в ячейке для рассеяния
+
+#ifdef isGENforTAGG
+
+        Double_t zz_cell = 0.;
+        // zz_cell = -20.0* cm + 40.0 * cm * G4UniformRand();
+        zz_cell = fPrimary->GetZZCell();
+        // if (particleName == "e-" && volName == "Cell_in" && (!preVolume || volName != "Cell_in"))
+        // if (particleName == "e-" && volName == "Cell_in" && (!preVolume || volName != "Cell_in" ||  volName ==
+        // "Cell_in"))
+        if (volName == "Cell_in" && G4UniformRand() > 0.5)
+        {
+
+            // 3. Получаем сам трек (G4Track)
+            G4Track *track = step->GetTrack();
+
+            // Основная информация о треке и частице
+            G4int trackID = track->GetTrackID();
+            G4int parentID = track->GetParentID();
+            G4String particleName = track->GetDefinition()->GetParticleName();
+
+            // Координаты входа (начала шага) и выхода (конца шага)
+            G4ThreeVector posIn = preStepPoint->GetPosition();
+            G4ThreeVector posOut = postStepPoint->GetPosition();
+
+            // Энергия и энерговыделение на данном шаге
+            G4double eKin = preStepPoint->GetKineticEnergy();
+            G4double eDep = step->GetTotalEnergyDeposit();
+
+            // Проверка: вошла ли частица в объем только что (первый шаг внутри)
+            if (preStepPoint->GetStepStatus() == fGeomBoundary)
+            {
+                // Частица пересекла границу и вошла в объем
+            }
+
+            // Проверка: вышла ли частица из объема на этом шаге
+            if (postStepPoint->GetStepStatus() == fGeomBoundary)
+            {
+                // Частица покинула объем
+            }
+
+            // Вывод или сохранение данных (например, в Ntuple/Root)
+            // G4cout << "Track ID: " << trackID
+            //        << " | Particle: " << particleName
+            //        << " | PosIn: " << posIn / mm << " mm"
+            //        << " | Edep: " << eDep / keV << " keV" << G4endl;
+
+
+            // G4cerr << "in cell " << zz_cell / cm <<  " " << postStepPoint->GetPosition().getZ() / cm << G4endl;
+
+            if (true and (fabs(postStepPoint->GetPosition().getZ() - zz_cell) < 0.1 * mm))
+            {
+                Double_t Egamma = fPrimary->GetEgamma();
+
+                Double_t kinetic_energy;
+
+                kinetic_energy = Ebeam0 * MeV - Egamma;
+
+                // kinetic_energy = (G4UniformRand() > 0.5) ? 0.2 * Ebeam0 * MeV : 0.5 * Ebeam0 * MeV;
+
+                // kinetic_energy = 0.5 * Ebeam0 * MeV;
+
+                G4ThreeVector initial_momentum_direction = G4ThreeVector(preStepPoint->GetMomentumDirection());
+                G4ThreeVector initial_momentum_direction_old = G4ThreeVector(0., 0., 1.);
+                // размазка тормозным излучением
+                G4LorentzVector Electron_4vec_initial(0, 0, 0, 0); // электрон до тормозного изулучения
+                G4ThreeVector Electron_3vec_initial(0.0, 0.0, 1.0); // импульс
+
+                G4LorentzVector Electron_4vec_final(0, 0, 0, 0); // электрон после тормозного изулучения
+                G4ThreeVector Electron_3vec_final(0.0, 0.0, 1.0); // импульс
+
+                G4LorentzVector PhotonBr_4vec(0, 0, 0, 0); // фотон тормозного излучения
+                G4ThreeVector PhotonBr_3vec(0.0, 0.0, 1.0); // импульс
+
+                // электрон до тормозного излучения
+                G4double Pe_initial =
+                    sqrt(kinetic_energy * (kinetic_energy + 2. * Me * MeV)); // модуль импульс электрона
+                // Electron_3vec_initial.setTheta(initial_momentum_direction.getTheta());
+                // Electron_3vec_initial.setPhi(initial_momentum_direction.getPhi());
+                Electron_3vec_initial = initial_momentum_direction;
+                Electron_3vec_initial.setMag(Pe_initial);
+                // Electron_4vec_initial.setVect(Pe_vec_initial);
+                // Electron_4vec_initial.setE(Eelectron_initial + Me); // полная энергия
+                Electron_4vec_initial.setVectMag(Electron_3vec_initial, Me * MeV);
+
+                // тормозной фотон
+
+                G4ThreeVector dir_BR = fPrimary->Getdir_BR();
+                PhotonBr_3vec = dir_BR;
+                G4double Pgamma_br = fPrimary->GetPgamma_br();
+                PhotonBr_3vec.setMag(Pgamma_br);
+                // PhotonBr_3vec = G4ThreeVector(0.,0.,0.); // зануление
+                PhotonBr_4vec.setVectMag(PhotonBr_3vec, 0.);
+
+                // PhotonBr_4vec.setVectMag(G4ThreeVector(0.,0.,0.),0.); // зануление
+                PhotonBr_4vec = G4LorentzVector(PhotonBr_4vec.rotateUz(initial_momentum_direction.unit()));
+
+                // электрон после
+                initial_momentum_direction_old = G4ThreeVector(initial_momentum_direction);
+                Electron_4vec_final = Electron_4vec_initial - PhotonBr_4vec; // вычетание четырех векторов
+                // Electron_4vec_final = Electron_4vec_initial;
+                Electron_3vec_final = Electron_4vec_final.getV();
+                initial_momentum_direction = Electron_3vec_final.unit(); // нормализуем
+                G4double kinetic_energy_initial = kinetic_energy;
+                kinetic_energy = Electron_4vec_final.getT() - Me * MeV;
+
+                ///
+
+                track0->SetKineticEnergy(kinetic_energy);
+            }
+        }
+
+#endif
+
 
         /*
 

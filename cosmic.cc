@@ -228,8 +228,8 @@ int main(int argc, char **argv) {
 
      runManager->SetUserInitialization(physicsList);
 
-    auto actionInitialization = new Cosmic::ActionInitialization();
-    runManager->SetUserInitialization(actionInitialization);
+     auto actionInitialization = new Cosmic::ActionInitialization(detConstruction);
+     runManager->SetUserInitialization(actionInitialization);
 
     // Initialize visualization
     auto visManager = new G4VisExecutive;

@@ -45,12 +45,13 @@ namespace Cosmic
     class TrackingAction;
     class SteppingMessenger;
     class DetectorConstruction;
+    class PrimaryGeneratorAction;
 
     class SteppingAction : public G4UserSteppingAction
     {
     public:
         //  SteppingAction();
-        SteppingAction(DetectorConstruction *, EventAction *);
+        SteppingAction(DetectorConstruction *, EventAction *, PrimaryGeneratorAction *);
         // virtual ~SteppingAction();
 
         ~SteppingAction();
@@ -136,6 +137,7 @@ namespace Cosmic
 
         DetectorConstruction *fDetector = nullptr;
         EventAction *fEventAction = nullptr;
+        PrimaryGeneratorAction *fPrimary = nullptr;
         G4int fVerbose;
 
         G4bool fOneStepPrimaries;
