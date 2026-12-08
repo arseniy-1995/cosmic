@@ -38,16 +38,36 @@ namespace Cosmic {
 
     GenbosClass::GenbosClass(G4int *RN) :
         GenbosBool(1), cstep(100), countFlag("off"), rndmFlag("off"), vertexFlag("off"), Mode(0),
-        beam_spectrum(2), // -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
-        target_type(2), //  -- target nucleus:  0-neutron 1-proton 2-deuteron
+        // beam_spectrum(2), // -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
+        //  target_type(2), //  -- target nucleus:  0-neutron 1-proton 2-deuteron
         // FileNum(0),
-        FileNum(*RN),
+        // FileNum(*RN),
         // FileNum(G4Threading::G4GetThreadId()),
         EgMin(101 * MeV), EgMax(799 * MeV)
     {
 
+        threadID = *RN;
+
+        beam_spectrum[threadID] = 2, // -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
+            target_type[threadID] = 2, //  -- target nucleus:  0-neutron 1-proton 2-deuteron
+            // FileNum(0),
+            FileNum[threadID] = *RN;
+
         G4int nofParticles = 1;
         fParticleGun = new G4ParticleGun(nofParticles);
+
+        fid = new G4int *[20];
+        fpx = new G4float *[20];
+        fpy = new G4float *[20];
+        fpz = new G4float *[20];
+
+        for (G4int i = 0; i < 20; i++)
+        {
+            fid[i] = new G4int[11];
+            fpx[i] = new G4float[11];
+            fpy[i] = new G4float[11];
+            fpz[i] = new G4float[11];
+        }
 
         // genbos_start_(RN);
         // fRN = *RN;
@@ -67,20 +87,20 @@ namespace Cosmic {
             // lock.lock();
 #ifdef GENBOS
             // lock.lock();
-            genbos_start_(&FileNum);
+            genbos_start_(&FileNum[threadID]);
             // genbos_start_(0);
 
             // SetMode(34);
 #endif // GENBOS
 
-            G4int n = beam_spectrum;
+            G4int n = beam_spectrum[threadID];
 #ifdef GENBOS
 
             // genbos_beam_(&n, &EgMin, &EgMax);
 
             G4float EgMean = (EgMax / GeV + EgMin / GeV) / 2.;
             G4float EgWidht = (EgMax / GeV - EgMin / GeV) / 2.;
-            genbos_targ_(&target_type);
+            genbos_targ_(&target_type[threadID]);
             genbos_beam_(&n, &EgMean, &EgWidht);
 
 #endif // GENBOS
@@ -134,7 +154,8 @@ namespace Cosmic {
             // }
 
             G4AutoLock lock(&aMutex);
-            genbos_event_(&fefot, &fnreac, &fnp, fid, fpx, fpy, fpz);
+            genbos_event_(&fefot[threadID], &fnreac[threadID], &fnp[threadID], fid[threadID], fpx[threadID],
+                          fpy[threadID], fpz[threadID]);
 #endif // GENBOS
 
 
@@ -153,11 +174,12 @@ namespace Cosmic {
            cz = fGenbosClass->GetPz();
            */
 
-            for (G4int i = 0; i < fnp; i++)
+            for (G4int i = 0; i < fnp[threadID]; i++)
             {
 
-                // G4cerr<<"fpx[i] = " <<fpx[i]<<" fpy[i] = " <<fpy[i]<< " fpz[i] = " <<fpz[i] <<std::endl;
-                Momentum = G4ParticleMomentum(fpx[i], fpy[i], fpz[i]);
+                // G4cerr<<"fpx[threadID][i] = " <<fpx[threadID][i]<<" fpy[threadID][i] = " <<fpy[threadID][i]<< "
+                // fpz[threadID][i] = " <<fpz[threadID][i] <<std::endl;
+                Momentum = G4ParticleMomentum(fpx[threadID][i], fpy[threadID][i], fpz[threadID][i]);
                 if (Momentum.theta() < THDN)
                     continue;
                 if (fabs(Momentum.phi() - PHIC) < DPHI)
@@ -183,21 +205,21 @@ namespace Cosmic {
 
         // #endif
 
-        Egamma = fefot * GeV;
+        Egamma = fefot[threadID] * GeV;
 
 
         // G4cout<<"**** Eg="<<Egamma<<"  np="<<np<<G4endl;
 
 
-        for (int i = 0; i < fnp; i++)
+        for (int i = 0; i < fnp[threadID]; i++)
         {
             G4double mass = 0.;
             G4double energy = 0.;
 
-            Momentum = G4ParticleMomentum(fpx[i], fpy[i], fpz[i]);
+            Momentum = G4ParticleMomentum(fpx[threadID][i], fpy[threadID][i], fpz[threadID][i]);
             Momentum *= GeV;
 
-            particle = particleTable->FindParticle(part_name[fid[i]]);
+            particle = particleTable->FindParticle(part_name[threadID][fid[threadID][i]]);
 
             mass = particle->GetPDGMass();
             energy = sqrt(Momentum.mag2() + pow(mass, 2.0)) - mass;
@@ -293,15 +315,18 @@ namespace Cosmic {
                                        "kaon0L", "kaon+",  "kaon-",  "neutron", "proton", "kaon0S", "eta",  "lambda",
                                        "sigma+", "sigma0", "sigma-", "omega",   "rho+",   "rho0",   "rho-", "deuteron"};
 
-        for (G4int i = 0; i < 64; i++)
+        for (G4int thread_id = 0; thread_id < 20; thread_id++)
         {
-            part_name[i] = "";
-        }
-        G4int i = 0;
-        while (partid[i] >= 0 && partid[i] < 64)
-        {
-            part_name[partid[i]] = partname[i];
-            i++;
+            for (G4int i = 0; i < 64; i++)
+            {
+                part_name[thread_id][i] = "";
+            }
+            G4int i = 0;
+            while (partid[i] >= 0 && partid[i] < 64)
+            {
+                part_name[thread_id][partid[i]] = partname[i];
+                i++;
+            }
         }
     }
 
@@ -360,8 +385,8 @@ namespace Cosmic {
 #ifdef GENBOS
             //  0-neutron 1-proton 2-deuteron
             G4int target;
-            target_type = 1;
-            target = target_type;
+            target_type[threadID] = 1;
+            target = target_type[threadID];
             genbos_targ_(&target); // обязательно нужно задать мишень свободный водород
 
 #endif // GENBOS
@@ -372,7 +397,7 @@ namespace Cosmic {
 
 
         genbos_reactions_(&nreac, ireac);
-        genbos_start_(&FileNum);
+        genbos_start_(&FileNum[threadID]);
 #endif // GENBOS
 
         //   }

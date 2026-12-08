@@ -139,6 +139,7 @@ namespace Cosmic {
 
             // fGenbosClass = new GenbosClass(FileNum);
 
+            fGenbosClass = new GenbosClass *[20];
             for (G4int i = 0; i < 20; i++)
             {
                 fGenbosClass[i] = new GenbosClass(&FileNum);

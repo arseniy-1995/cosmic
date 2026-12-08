@@ -272,7 +272,7 @@ namespace Cosmic
                     G4TrackVector *fSecondary = const_cast<G4TrackVector *>(step->GetSecondary());
 
 
-                    //  G4AutoLock lock(&aMutex);
+                    G4AutoLock lock(&aMutex);
                     fPrimary->GenerateGenbos((G4Event *)event);
 
 

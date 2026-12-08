@@ -175,7 +175,8 @@ namespace Cosmic
 
 
         //  GenbosClass *fGenbosClass = nullptr;
-        GenbosClass *fGenbosClass[20] = {nullptr};
+        // GenbosClass *fGenbosClass[20] = {nullptr};
+        GenbosClass **fGenbosClass = {nullptr};
 
 
     private:

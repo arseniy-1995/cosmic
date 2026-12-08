@@ -7,7 +7,11 @@
 #ifndef CosmicGenbos_h
 #define CosmicGenbos_h 1
 
+/*
+
 extern"C" {
+
+
 
 void genbos_reactions_(int* nreac, int *ireac);
 //	nreac -- number of considered reactions
@@ -41,5 +45,6 @@ void genbos_rand_(int *ix);
 
 }
 
+*/
 
 #endif //CosmicGenbos_h
