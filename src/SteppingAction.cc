@@ -31,6 +31,8 @@
 
 #include "SteppingAction.hh"
 
+#include <oneapi/tbb/profiling.h>
+
 #include "HistoManager.hh"
 #include "Run.hh"
 #include "UserTrackInformation.hh"
@@ -62,6 +64,13 @@
 
 namespace Cosmic
 {
+
+    namespace
+    {
+        G4Mutex aMutex = G4MUTEX_INITIALIZER;
+
+    }
+
     // SteppingAction::SteppingAction()
     SteppingAction::SteppingAction(DetectorConstruction *detector, EventAction *event,
                                    PrimaryGeneratorAction *primary) :
@@ -192,7 +201,8 @@ namespace Cosmic
         // if (particleName == "e-" && volName == "Cell_in" && (!preVolume || volName != "Cell_in"))
         // if (particleName == "e-" && volName == "Cell_in" && (!preVolume || volName != "Cell_in" ||  volName ==
         // "Cell_in"))
-        if (volName == "Cell_in" && G4UniformRand() > 0.5)
+        //   if (volName == "Cell_in" && G4UniformRand() > 0.5)
+        if (volName == "Cell_in")
         {
 
             // 3. Получаем сам трек (G4Track)
@@ -232,9 +242,136 @@ namespace Cosmic
 
             // G4cerr << "in cell " << zz_cell / cm <<  " " << postStepPoint->GetPosition().getZ() / cm << G4endl;
 
-            if (true and (fabs(postStepPoint->GetPosition().getZ() - zz_cell) < 0.1 * mm))
+            if (true and (fabs(postStepPoint->GetPosition().getZ() - zz_cell) < 0.06 * mm))
             {
-                Double_t Egamma = fPrimary->GetEgamma();
+
+                Double_t Egamma = 0.;
+
+#ifdef isGenGENBOS
+                if (fPrimary->GetGenbosBool() == 1)
+                {
+                    // genbos_start_(&FileNum);
+
+
+                    //  G4cout<<"!!!"<< std::endl;
+
+                    // lock.unlock();
+                    // genbos_start_(&FileNum);
+                    //  fGenbosClass = new GenbosClass(&FileNum);
+
+                    // genbos_start_(&FileNum);
+
+                    auto event = G4RunManager::GetRunManager()->GetCurrentEvent();
+
+
+                    G4SteppingManager *steppingManager =
+                        G4EventManager::GetEventManager()->GetTrackingManager()->GetSteppingManager();
+                    G4TrackVector *secondaryVector = steppingManager->GetfSecondary();
+                    G4TrackVector *fSecondary = const_cast<G4TrackVector *>(step->GetSecondary());
+
+
+                    fPrimary->GenerateGenbos((G4Event *)event);
+
+
+                    // G4AutoLock lock2(&aMutex);
+
+                    Egamma = fPrimary->GetEgamma();
+
+                    // 4. Генерируем, например, 3 вторичных гамма-кванта
+                    G4int nSecondaries = 3;
+                    G4ParticleTable *particleTable = G4ParticleTable::GetParticleTable();
+                    G4ParticleDefinition *particle;
+
+                    nSecondaries = fPrimary->Getnp();
+
+                    if (nSecondaries < 1)
+                        nSecondaries = 0;
+
+                    for (G4int i = 0; i < nSecondaries; ++i)
+                    {
+                        G4double mass, energy;
+                        auto Momentum =
+                            G4ParticleMomentum(fPrimary->Getcx()[i], fPrimary->Getcy()[i], fPrimary->Getcz()[i]);
+                        Momentum *= GeV;
+
+
+                        //  particle = particleTable->FindParticle(part_name[idg[i]]);
+                        particle = particleTable->FindParticle(fPrimary->Getpart_name(fPrimary->Getidg()[i]));
+                        G4ParticleDefinition *secondaryDef = G4ParticleTable::GetParticleTable()->FindParticle("mu-");
+
+                        mass = secondaryDef->GetPDGMass();
+                        energy = sqrt(Momentum.mag2() + pow(mass, 2.0)) - mass;
+
+
+                        G4DynamicParticle *dynParticle = new G4DynamicParticle(secondaryDef, Momentum, energy);
+                        // 4. Создаем новый трек в текущей позиции и с текущим временем
+                        // G4ThreeVector position = postStepPoint->GetPosition();
+                        G4ThreeVector position = preStepPoint->GetPosition();
+                        // G4double globalTime = postStepPoint->GetGlobalTime();
+                        G4double globalTime = preStepPoint->GetGlobalTime();
+
+                        G4cerr << nSecondaries << " " << Egamma << " " << fPrimary->Getcx()[i] << " "
+                               << fPrimary->Getcy()[i] << " " << fPrimary->Getcz()[i] << " "
+                               << fPrimary->Getpart_name(fPrimary->Getidg()[i]) << " " << position << G4endl;
+
+                        G4Track *parentTrack = step->GetTrack();
+                        G4Track *newTrack = newTrack = new G4Track(dynParticle, globalTime, position);
+
+                        // Обязательно указываем ID родительского трека и разрешаем трекинг
+                        newTrack->SetParentID(parentTrack->GetTrackID());
+                        newTrack->SetTrackStatus(fAlive);
+                        // newTrack->SetCreatorProcess(nullptr); // или укажите ваш процесс
+
+                        // 5. Добавляем трек в список вторичных частиц текущего шага
+                        //  steppingManager->GetfSecondary()->push_back(newTrack);
+                        fSecondary->push_back(newTrack);
+                    }
+
+                    G4cerr << G4endl;
+
+
+                    // delete fGenbosClass;
+                    //   genbos_stop_();
+                    // lock.unlock();
+
+                    // G4DynamicParticle* dynParticle =
+                    // new G4DynamicParticle(particleDef, momentumDir, kinEnergy);
+                }
+#endif
+
+                // G4TrackVector* fSecondary = const_cast<G4TrackVector*>(step->GetSecondary());
+                // //steppingManager->GetfSecondary();
+                //
+                // int numberOfParticles = 5; // Сколько частиц нужно создать
+                //
+                // for (int i = 0; i < numberOfParticles; ++i) {
+                //     // Задаем направление (например, изотропное или вдоль оси Z)
+                //     G4ThreeVector direction(0., 1., 1.);
+                //     G4double kineticEnergy = 500.0 * MeV;
+                //     G4ParticleDefinition* secondaryDef =
+                //            G4ParticleTable::GetParticleTable()->FindParticle("mu-");
+                //     G4ThreeVector position = step->GetPostStepPoint()->GetPosition();
+                //     G4double time = step->GetPostStepPoint()->GetGlobalTime();
+                //
+                //     // Создаем динамическую частицу и трек
+                //     G4DynamicParticle* dynParticle =
+                //         new G4DynamicParticle(secondaryDef, direction, kineticEnergy);
+                //     G4Track* parentTrack = step->GetTrack();
+                //     G4Track* newTrack = new G4Track(dynParticle, time, position);
+                //
+                //     // Обязательно указываем ID родительского трека и состояние
+                //     newTrack->SetParentID(parentTrack->GetTrackID());
+                //     newTrack->SetTrackStatus(fAlive);
+                //     //newTrack->SetCreatorProcess(nullptr); // или укажите ваш процесс
+                //
+                //     // Добавляем в стек вторичных частиц
+                //     fSecondary->push_back(newTrack);
+                // }
+
+
+                // #ifndef isGenGENBOS
+                Egamma = fPrimary->GetEgamma();
+                // #endif
 
                 Double_t kinetic_energy;
 
@@ -291,7 +428,11 @@ namespace Cosmic
                 ///
 
                 track0->SetKineticEnergy(kinetic_energy);
+
+                return;
             }
+
+            return;
         }
 
 #endif

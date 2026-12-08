@@ -39,6 +39,7 @@
 #include "p4vector.hh"
 // #include <TVector3.h>
 #include <G4LorentzVector.hh>
+#include <G4SteppingManager.hh>
 #include <G4ThreeVector.hh>
 #include <TFoam.h>
 #include <TRandom3.h>
@@ -191,6 +192,8 @@ namespace Cosmic
             genbos_beam_(&beam_spectrum, &EgMean, &EgWidht);
         }
 
+        G4int GetGenbosBool() { return GenbosBool; }
+
         void SetEgMin(G4double val)
         {
             EgMin = val / GeV;
@@ -244,6 +247,13 @@ namespace Cosmic
             kSphere ///< Upper hemisphere of a sphere centred at the origin.
         };
 
+        G4String Getpart_name(G4int i) { return part_name[i]; }
+
+        G4int Getnp() { return np; }
+        G4float *Getcx() { return cx; }
+        G4float *Getcy() { return cy; }
+        G4float *Getcz() { return cz; }
+        G4int *Getidg() { return idg; }
 
     private:
         G4ParticleGun *fParticleGun = nullptr; // G4 particle gun

@@ -263,6 +263,63 @@ namespace Cosmic {
                         "MyCode0002", JustWarning, msg);
         }
 
+
+#ifdef isGENforTAGG
+        // генерация перед магнитом D1
+
+        G4double kinetic_energy = 800 * MeV;
+        G4ThreeVector initial_pos = G4ThreeVector(2.6 * cm + G4RandGauss::shoot(0., Xsigma_beam),
+                                                  G4RandGauss::shoot(0., Ysigma_beam), -80. * cm);
+
+        // initial_pos = G4ThreeVector(2.5 * cm, 0.0 * cm, -80. * cm);
+        G4ThreeVector initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
+
+        fParticleGun->SetParticleEnergy(kinetic_energy);
+
+        G4ParticleTable *particleTable = G4ParticleTable::GetParticleTable();
+        G4ParticleDefinition *particle = particleTable->FindParticle("e-");
+        fParticleGun->SetParticleDefinition(particle);
+
+        fParticleGun->SetParticleMomentumDirection(initial_momentum_direction);
+        fParticleGun->SetParticlePosition(initial_pos);
+
+        fParticleGun->GeneratePrimaryVertex(anEvent);
+
+        fGeneratorActionTaggSys->GenerateElectronGEM(anEvent);
+        fParticleGun = (fGeneratorActionTaggSys->GetParticleGun());
+        Egamma = fGeneratorActionTaggSys->GetEgamma();
+        xx_cell = fGeneratorActionTaggSys->GetXXCell();
+        yy_cell = fGeneratorActionTaggSys->GetYYCell();
+        zz_cell = fGeneratorActionTaggSys->GetZZCell();
+        dir_BR = fGeneratorActionTaggSys->Getdir_BR();
+        Pgamma_br = fGeneratorActionTaggSys->GetPgamma_br();
+
+        // fParticleGun->GeneratePrimaryVertex(anEvent);
+
+        EventInfo *info = new EventInfo();
+        //   pn2020EventInfo* info =(pn2020EventInfo*)anEvent->GetUserInformation();
+        info->SetEgamma(500. * MeV);
+        info->SetNreac(1);
+        info->SetNp(1);
+        info->SetEntry(FileNum);
+        anEvent->SetUserInformation(info);
+
+
+        // EventInfo *info = new EventInfo();
+        // //   EventInfo* info =(EventInfo*)anEvent->GetUserInformation();
+        // info->SetEgamma(Egamma);
+        // info->SetNreac(nreac);
+        // info->SetNp(np);
+        // info->SetEntry(FileNum);
+        // info->SetPzz((G4UniformRand() > 0.5) ? Pzz1 : Pzz2);
+        // anEvent->SetUserInformation(info);
+
+
+#endif
+
+
+#ifndef isGENforTAGG
+
         if (GenbosBool == 0) {
 #ifdef isGenCosmic
            // GenerateCosmic(anEvent);
@@ -298,6 +355,12 @@ namespace Cosmic {
 
             fGeneratorActionTaggSys->GenerateElectronGEM(anEvent);
             fParticleGun = (fGeneratorActionTaggSys->GetParticleGun());
+            Egamma = fGeneratorActionTaggSys->GetEgamma();
+            xx_cell = fGeneratorActionTaggSys->GetXXCell();
+            yy_cell = fGeneratorActionTaggSys->GetYYCell();
+            zz_cell = fGeneratorActionTaggSys->GetZZCell();
+            dir_BR = fGeneratorActionTaggSys->Getdir_BR();
+            Pgamma_br = fGeneratorActionTaggSys->GetPgamma_br();
             // fParticleGun->GeneratePrimaryVertex(anEvent);
 
             EventInfo *info = new EventInfo();
@@ -344,6 +407,8 @@ namespace Cosmic {
             //   genbos_stop_();
             // lock.unlock();
         }
+
+#endif
 
         if (countFlag == "on") {
             G4int nev = anEvent->GetEventID() + 1;
@@ -2583,11 +2648,16 @@ namespace Cosmic {
 // Vertex position  ------------
 
         G4double Xbeam = 0., Ybeam = 0.;
+
+        // #ifndef isGENforTAGG
         vertex = fGeneratorActionTaggSys->GenVertex(Xbeam, Ybeam, Xsigma_beam, Ysigma_beam);
+// #endif
 
         Egamma = efot * GeV;
 
-//G4cout<<"**** Eg="<<Egamma<<"  np="<<np<<G4endl;
+
+        // G4cout<<"**** Eg="<<Egamma<<"  np="<<np<<G4endl;
+
 
         for (int i = 0; i < np; i++) {
             G4double mass, energy;
@@ -2598,17 +2668,35 @@ namespace Cosmic {
 
             mass = particle->GetPDGMass();
             energy = sqrt(Momentum.mag2() + pow(mass, 2.0)) - mass;
+
+#ifndef isGENforTAGG
             fParticleGun->SetParticleEnergy(energy);
             fParticleGun->SetParticleMomentumDirection(Momentum);
-//     particleGun = new G4ParticleGun(1);
+            //     particleGun = new G4ParticleGun(1);
             //     particleGun->SetParticleMomentum(Mom);
             fParticleGun->SetParticleDefinition(particle);
             fParticleGun->SetParticlePosition(vertex);
             fParticleGun->GeneratePrimaryVertex(event);
+#endif
+
+#ifdef isGENforTAGG
+            // G4DynamicParticle *dynParticle = new G4DynamicParticle(particle, Momentum, energy);
+            // // 4. Создаем новый трек в текущей позиции и с текущим временем
+            // G4ThreeVector position = postStepPoint->GetPosition();
+            // G4double globalTime = postStepPoint->GetGlobalTime();
+            //
+            // newTrack = new G4Track(dynParticle, globalTime, position);
+            //
+            // // Обязательно указываем ID родительского трека и разрешаем трекинг
+            // newTrack->SetParentID(step->GetTrack()->GetTrackID());
+            // newTrack->SetTrackStatus(fAlive);
+            // // 5. Добавляем трек в список вторичных частиц текущего шага
+            // steppingManager->GetfSecondary()->push_back(newTrack);
+#endif
             //     delete particleGun;
         }
 
-
+#ifndef isGENforTAGG
         EventInfo *info = new EventInfo();
         //   EventInfo* info =(EventInfo*)anEvent->GetUserInformation();
         info->SetEgamma(Egamma);
@@ -2617,8 +2705,7 @@ namespace Cosmic {
         info->SetEntry(FileNum);
         info->SetPzz((G4UniformRand() > 0.5) ? Pzz1 : Pzz2);
         event->SetUserInformation(info);
-
-
+#endif
     }
 
     //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

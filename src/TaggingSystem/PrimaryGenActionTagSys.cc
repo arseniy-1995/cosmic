@@ -428,8 +428,9 @@ namespace Cosmic
         fParticleGun->SetParticleMomentumDirection(initial_momentum_direction);
         fParticleGun->SetParticlePosition(initial_pos);
 
+#ifndef isGENforTAGG
         fParticleGun->GeneratePrimaryVertex(event);
-
+#endif
         // отдельно гененируем тормозной фотон
 
 
@@ -450,7 +451,9 @@ namespace Cosmic
             PhotonBr_4vec_from_Ebeam.rotateUz(rot_vec.unit());
             fParticleGun_add->SetParticleMomentumDirection((PhotonBr_4vec_from_Ebeam.getV()).unit());
             //  fParticleGun_add->SetParticleMomentumDirection(rot_vec);
+#ifndef isGENforTAGG
             fParticleGun_add->GeneratePrimaryVertex(event);
+#endif
         }
     }
 

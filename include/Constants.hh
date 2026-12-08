@@ -163,10 +163,9 @@ namespace Cosmic {
     // #define isGenPPpair
 
 #define isGenElectronGEM
-// #define isGenGENBOS
+#define isGenGENBOS
 
-    // #define isGENforTAGG // это подключает прохождение пучка через систему мечения, а после генератор GENBOS и
-    // ElectronGEM
+#define isGENforTAGG // это подключает прохождение пучка через систему мечения, а после генератор GENBOS и ElectronGEM
 
     // триггеры
 
