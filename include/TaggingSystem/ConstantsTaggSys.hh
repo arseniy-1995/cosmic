@@ -37,6 +37,10 @@ constexpr G4double DENSITY_LO = 1.032; // scintill. density - for light output c
 
 // магнитные поля
 
+constexpr G4double fMinStepVolume = 1.0 * mm; // для степпера объема
+constexpr G4double fMinStepField = 0.05 * mm; // для степпера поля minimal step of 1 mm is default
+constexpr G4bool allLocalField = true;
+
 // constexpr G4double FieldD2_y_const =  -0.55 * tesla;
 // constexpr G4double FieldD2_y_const =  -0.699 * tesla; // мои оценки
 // constexpr G4double FieldD2_y_const =  -0.79 * tesla; // из программы Мишнева 19.75 kGs для 2 GeV

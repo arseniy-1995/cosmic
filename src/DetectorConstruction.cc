@@ -3668,8 +3668,6 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         FieldGradientQF *= -(Ebeam0 * MeV / (800. * MeV));
         FieldGradientQD *= -(Ebeam0 * MeV / (800. * MeV));
 
-        G4double fMinStep = 0.05 * mm; // minimal step of 1 mm is default
-        G4bool allLocal = true;
 
 #ifdef MAGNET_D2
         // G4MagneticField*
@@ -3688,13 +3686,14 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         // G4MagIntegratorStepper* fLocalStepper_D2 = new G4Fehlberg78(fLocalEquation_D2);
         //  G4MagIntegratorStepper* fLocalStepper_D2 = new G4DormandPrince745(fLocalEquation_D2);
 
-        G4ChordFinder *fLocalChordFinder_D2 = new G4ChordFinder(fLocalMagneticField_D2, fMinStep, fLocalStepper_D2);
+        G4ChordFinder *fLocalChordFinder_D2 =
+            new G4ChordFinder(fLocalMagneticField_D2, fMinStepField, fLocalStepper_D2);
         fLocalFieldManager_D2->SetChordFinder(fLocalChordFinder_D2);
 
         // fLogicD2gap->SetFieldManager(fLocalFieldManager_D2, allLocal);
         if (fMainVolTaggingSystem != nullptr)
         {
-            fMainVolTaggingSystem->GetLogD2gap()->SetFieldManager(fLocalFieldManager_D2, allLocal);
+            fMainVolTaggingSystem->GetLogD2gap()->SetFieldManager(fLocalFieldManager_D2, allLocalField);
         }
 
         ////
@@ -3713,7 +3712,7 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         //  G4MagIntegratorStepper* fLocalStepper_D2_add = new G4DormandPrince745(fLocalEquation_D2_add);
 
         G4ChordFinder *fLocalChordFinder_D2_add =
-            new G4ChordFinder(fLocalMagneticField_D2_add, fMinStep, fLocalStepper_D2_add);
+            new G4ChordFinder(fLocalMagneticField_D2_add, fMinStepField, fLocalStepper_D2_add);
         fLocalFieldManager_D2_add->SetChordFinder(fLocalChordFinder_D2_add);
 
         // fLogicD2gap_add1->SetFieldManager(fLocalFieldManager_D2_add, allLocal);
@@ -3721,8 +3720,8 @@ new G4PVPlacement(G4Transform3D(RotateNull,
 
         if (fMainVolTaggingSystem != nullptr)
         {
-            fMainVolTaggingSystem->GetLogD2gap_add1()->SetFieldManager(fLocalFieldManager_D2_add, allLocal);
-            fMainVolTaggingSystem->GetLogD2gap_add2()->SetFieldManager(fLocalFieldManager_D2_add, allLocal);
+            fMainVolTaggingSystem->GetLogD2gap_add1()->SetFieldManager(fLocalFieldManager_D2_add, allLocalField);
+            fMainVolTaggingSystem->GetLogD2gap_add2()->SetFieldManager(fLocalFieldManager_D2_add, allLocalField);
         }
 
 #endif
@@ -3743,13 +3742,14 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         // G4MagIntegratorStepper* fLocalStepper_D1 = new G4Fehlberg78(fLocalEquation_D1);
         //  G4MagIntegratorStepper* fLocalStepper_D1 = new G4DormandPrince745(fLocalEquation_D1);
 
-        G4ChordFinder *fLocalChordFinder_D1 = new G4ChordFinder(fLocalMagneticField_D1, fMinStep, fLocalStepper_D1);
+        G4ChordFinder *fLocalChordFinder_D1 =
+            new G4ChordFinder(fLocalMagneticField_D1, fMinStepField, fLocalStepper_D1);
         fLocalFieldManager_D1->SetChordFinder(fLocalChordFinder_D1);
 
         //  fLogicD1gap->SetFieldManager(fLocalFieldManager_D1, allLocal);
         if (fMainVolTaggingSystem != nullptr)
         {
-            fMainVolTaggingSystem->GetLogD1gap()->SetFieldManager(fLocalFieldManager_D1, allLocal);
+            fMainVolTaggingSystem->GetLogD1gap()->SetFieldManager(fLocalFieldManager_D1, allLocalField);
         }
 
 #endif
@@ -3769,13 +3769,14 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         // G4MagIntegratorStepper* fLocalStepper_D3 = new G4Fehlberg78(fLocalEquation_D3);
         //  G4MagIntegratorStepper* fLocalStepper_D3 = new G4DormandPrince745(fLocalEquation_D3);
 
-        G4ChordFinder *fLocalChordFinder_D3 = new G4ChordFinder(fLocalMagneticField_D3, fMinStep, fLocalStepper_D3);
+        G4ChordFinder *fLocalChordFinder_D3 =
+            new G4ChordFinder(fLocalMagneticField_D3, fMinStepField, fLocalStepper_D3);
         fLocalFieldManager_D3->SetChordFinder(fLocalChordFinder_D3);
 
         // fLogicD3gap->SetFieldManager(fLocalFieldManager_D3, allLocal);
         if (fMainVolTaggingSystem != nullptr)
         {
-            fMainVolTaggingSystem->GetLogD3gap()->SetFieldManager(fLocalFieldManager_D3, allLocal);
+            fMainVolTaggingSystem->GetLogD3gap()->SetFieldManager(fLocalFieldManager_D3, allLocalField);
         }
 #endif
 
@@ -3807,14 +3808,14 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         // G4MagIntegratorStepper* fLocalStepper_QF = new G4Fehlberg78(fLocalEquation_QF);
         //  G4MagIntegratorStepper* fLocalStepper_QF = new G4DormandPrince745(fLocalEquation_QF);
 
-        G4ChordFinder *fLocalChordFinder_QF = new G4ChordFinder(quadField_QF, fMinStep, fLocalStepper_QF);
+        G4ChordFinder *fLocalChordFinder_QF = new G4ChordFinder(quadField_QF, fMinStepField, fLocalStepper_QF);
         fieldMgr_QF->SetChordFinder(fLocalChordFinder_QF);
 
 
         // fLogicQFgap->SetFieldManager(fieldMgr_QF, allLocal);
         if (fMainVolTaggingSystem != nullptr)
         {
-            fMainVolTaggingSystem->GetLogQFgap()->SetFieldManager(fieldMgr_QF, allLocal);
+            fMainVolTaggingSystem->GetLogQFgap()->SetFieldManager(fieldMgr_QF, allLocalField);
         }
 
 #endif
@@ -3845,14 +3846,14 @@ new G4PVPlacement(G4Transform3D(RotateNull,
         // G4MagIntegratorStepper* fLocalStepper_QD = new G4Fehlberg78(fLocalEquation_QF);
         // G4MagIntegratorStepper* fLocalStepper_QD = new G4DormandPrince745(fLocalEquation_QF);
 
-        G4ChordFinder *fLocalChordFinder_QD = new G4ChordFinder(quadField_QD, fMinStep, fLocalStepper_QD);
+        G4ChordFinder *fLocalChordFinder_QD = new G4ChordFinder(quadField_QD, fMinStepField, fLocalStepper_QD);
         fieldMgr_QD->SetChordFinder(fLocalChordFinder_QD);
 
 
         // fLogicQDgap->SetFieldManager(fieldMgr_QD, allLocal);
         if (fMainVolTaggingSystem != nullptr)
         {
-            fMainVolTaggingSystem->GetLogQDgap()->SetFieldManager(fieldMgr_QD, allLocal);
+            fMainVolTaggingSystem->GetLogQDgap()->SetFieldManager(fieldMgr_QD, allLocalField);
         }
 
 #endif

@@ -1084,6 +1084,8 @@ namespace Cosmic
         new G4PVPlacement(0, G4ThreeVector(), fLogicDipole, "MagD2", VolVac, false, -1);
 
         fLogicD2gap = new G4LogicalVolume(trd2, Vacuum, "D2gap_log", 0, 0, 0);
+        G4UserLimits *stepLimit = new G4UserLimits(fMinStepVolume);
+        fLogicD2gap->SetUserLimits(stepLimit);
         new G4PVPlacement(0, G4ThreeVector(), fLogicD2gap, "D2gap", VolVac, false, 0);
         // fLogicD2gap->SetVisAttributes(G4VisAttributes::GetInvisible());
 
@@ -1094,6 +1096,9 @@ namespace Cosmic
 
         fLogicD2gap_add1 = new G4LogicalVolume(box1, Vacuum, "D2gap_add1_log", 0, 0, 0);
         fLogicD2gap_add2 = new G4LogicalVolume(box2, Vacuum, "D2gap_add2_log", 0, 0, 0);
+
+        fLogicD2gap_add1->SetUserLimits(stepLimit);
+        fLogicD2gap_add2->SetUserLimits(stepLimit);
 
         // fLogicD2gap_add1->SetVisAttributes(new G4VisAttributes(G4Colour(1.0, 1.0, 1.0)));
         //   fLogicD2gap_add2->SetVisAttributes(new G4VisAttributes(G4Colour(1.5, 0.7, 1.0)));
@@ -1496,6 +1501,8 @@ namespace Cosmic
 
 
         fLogicD1gap = new G4LogicalVolume(s_box, Vacuum, "D1gap_log", 0, 0, 0);
+        G4UserLimits *stepLimit = new G4UserLimits(fMinStepVolume);
+        fLogicD1gap->SetUserLimits(stepLimit);
         new G4PVPlacement(0, G4ThreeVector(dx / 2 - dx1 / 2 - 3.0 * cm, 0.0, 0.), fLogicD1gap, "D1gap", VolVac, false,
                           0);
         // fLogicD1gap->SetVisAttributes(G4VisAttributes::GetInvisible());
@@ -1557,6 +1564,8 @@ namespace Cosmic
 
 
         fLogicD3gap = new G4LogicalVolume(s_box, Vacuum, "D3gap_log", 0, 0, 0);
+        G4UserLimits *stepLimit = new G4UserLimits(fMinStepVolume);
+        fLogicD3gap->SetUserLimits(stepLimit);
         new G4PVPlacement(0, G4ThreeVector(dx / 2 - dx1 / 2 - 3.0 * cm, 0.0, 0.), fLogicD3gap, "D3gap", VolVac, false,
                           0);
         // fLogicD3gap->SetVisAttributes(G4VisAttributes::GetInvisible());
@@ -1618,6 +1627,8 @@ namespace Cosmic
 
 
         fLogicQFgap = new G4LogicalVolume(s_box, Vacuum, "QFgap_log", 0, 0, 0);
+        G4UserLimits *stepLimit = new G4UserLimits(fMinStepVolume);
+        fLogicQFgap->SetUserLimits(stepLimit);
         new G4PVPlacement(0, G4ThreeVector(0.0, 0.0, 0.), fLogicQFgap, "QFgap", VolVac, false, 0);
         // fLogicQFgap->SetVisAttributes(G4VisAttributes::GetInvisible());
 
@@ -1679,6 +1690,8 @@ namespace Cosmic
 
 
         fLogicQDgap = new G4LogicalVolume(s_box, Vacuum, "QDgap_log", 0, 0, 0);
+        G4UserLimits *stepLimit = new G4UserLimits(fMinStepVolume);
+        fLogicQDgap->SetUserLimits(stepLimit);
         new G4PVPlacement(0, G4ThreeVector(0.0, 0.0, 0.), fLogicQDgap, "QDgap", VolVac, false, 0);
         // fLogicQDgap->SetVisAttributes(G4VisAttributes::GetInvisible());
 

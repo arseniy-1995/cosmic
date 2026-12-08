@@ -168,6 +168,8 @@ namespace Cosmic
             G4ProcessManager *pmanager = particle->GetProcessManager();
             G4String particleName = particle->GetParticleName();
 
+            pmanager->AddDiscreteProcess(new G4StepLimiter());
+
             if (particleName == "gamma")
             {
                 pmanager->AddDiscreteProcess(new G4PhotoElectricEffect);
