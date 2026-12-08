@@ -248,7 +248,7 @@ namespace Cosmic
                 Double_t Egamma = 0.;
 
 #ifdef isGenGENBOS
-                if (fPrimary->GetGenbosBool() == 1)
+                if (false and (fPrimary->GetGenbosBool() == 1))
                 {
                     // genbos_start_(&FileNum);
 

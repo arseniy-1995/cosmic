@@ -77,7 +77,7 @@ namespace Cosmic
 
         G4double kinetic_energy = 100. * MeV;
 
-
+#ifndef isGenGENBOS_plus_ElectronGEM // берем Egamma из GENBOS
         Egamma = 400. * MeV;
 
 
@@ -91,9 +91,11 @@ namespace Cosmic
         //  Egamma = 0.;
         //  Egamma = virtual_photon_random(350., 680.) * MeV;
 
+#endif
+
         kinetic_energy = Ebeam0 * MeV - Egamma;
 
-        if (1)
+        if (0)
         {
             if (G4UniformRand() > 0.5)
             {
@@ -114,7 +116,7 @@ namespace Cosmic
         // kinetic_energy = 0.2 * Ebeam0 * MeV;
         // kinetic_energy = 0.5 * Ebeam0 * MeV;
 
-        kinetic_energy = Ebeam0 * MeV;
+        // kinetic_energy = Ebeam0 * MeV;
 
         // kinetic_energy = 350.0 * MeV;
         //  kinetic_energy = 200.0 * MeV;
@@ -201,6 +203,9 @@ namespace Cosmic
         // kinetic_energy = 300.0 * MeV;
         // initial_pos = G4ThreeVector(0.0, 0.0, 0.0);
 
+        G4ThreeVector initial_pos_in_cell(0., 0., 0.);
+
+#ifndef isGenGENBOS_plus_ElectronGEM // initial_pos из GENBOS
         G4double Xbeam = 0., Ybeam = 0.;
         G4double Xsigma_beam_ = Xsigma_beam;
         G4double Ysigma_beam_ = Ysigma_beam;
@@ -208,12 +213,19 @@ namespace Cosmic
         // Ysigma_beam_ = 0.;
         //  initial_pos = G4ThreeVector(0.0, 0.0, 0. * cm);
         //  initial_pos = G4ThreeVector(xx_cell, yy_cell, zz_cell);
-        auto initial_pos_in_cell = GenVertex(Xbeam, Ybeam, Xsigma_beam_, Ysigma_beam_);
+        initial_pos_in_cell = GenVertex(Xbeam, Ybeam, Xsigma_beam_, Ysigma_beam_);
         initial_pos_in_cell.rotateY(-alpha0_GEM); // поворот ячейки
 
         xx_cell = initial_pos_in_cell.getX();
         yy_cell = initial_pos_in_cell.getY();
         zz_cell = initial_pos_in_cell.getZ();
+
+#endif
+
+#ifdef isGenGENBOS_plus_ElectronGEM
+        initial_pos_in_cell = G4ThreeVector(xx_cell, yy_cell, zz_cell);
+        // initial_pos_in_cell.rotateY(-alpha0_GEM); // поворот ячейки
+#endif
 
         initial_pos = initial_pos_in_cell;
 
@@ -428,9 +440,11 @@ namespace Cosmic
         fParticleGun->SetParticleMomentumDirection(initial_momentum_direction);
         fParticleGun->SetParticlePosition(initial_pos);
 
-#ifndef isGENforTAGG
+#if not defined(isGENforTAGG) or not defined(isGenGENBOS_plus_ElectronGEM)
         fParticleGun->GeneratePrimaryVertex(event);
 #endif
+
+
         // отдельно гененируем тормозной фотон
 
 

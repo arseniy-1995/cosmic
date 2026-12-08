@@ -163,9 +163,12 @@ namespace Cosmic {
     // #define isGenPPpair
 
 #define isGenElectronGEM
-#define isGenGENBOS
+// #define isGenGENBOS
 
-#define isGENforTAGG // это подключает прохождение пучка через систему мечения, а после генератор GENBOS и ElectronGEM
+    // #define isGenGENBOS_plus_ElectronGEM
+
+    // #define isGENforTAGG // это подключает прохождение пучка через систему мечения, а после генератор GENBOS и
+    // ElectronGEM
 
     // триггеры
 
@@ -351,6 +354,12 @@ constexpr G4int T2M_zanulenie[3] = {1, 1, 1}; // если 1, то занулен
 
 
     // FOR GENBOS
+
+#ifdef isGenGENBOS_plus_ElectronGEM
+
+#define isGenGENBOS
+#define isGenElectronGEM
+#endif
 
 #ifdef isGenGENBOS
 

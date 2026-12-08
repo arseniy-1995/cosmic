@@ -28,7 +28,8 @@
 /// \brief Implementation of the Cosmic::PrimaryGeneratorAction class
 
 #include "PrimaryGeneratorAction.hh"
-//#include "PrimaryGeneratorMessenger.hh"
+// #include "PrimaryGeneratorMessenger.hh"
+#include "ConstantsTaggSys.hh"
 #include "EventInfo.hh"
 
 #include "G4RunManager.hh"
@@ -315,6 +316,43 @@ namespace Cosmic {
         // anEvent->SetUserInformation(info);
 
 
+#endif
+
+#ifdef isGenGENBOS_plus_ElectronGEM
+
+        if (GenbosBool == 1)
+        {
+
+            // genbos_start_(&FileNum);
+            G4AutoLock lock(&aMutex);
+            //  G4cout<<"!!!"<< std::endl;
+
+            // lock.unlock();
+            // genbos_start_(&FileNum);
+            //  fGenbosClass = new GenbosClass(&FileNum);
+
+            // genbos_start_(&FileNum);
+
+            GenerateGenbos(anEvent);
+            // delete fGenbosClass;
+            //   genbos_stop_();
+            //  lock.lock();
+
+
+            // G4cerr << "!!! = " << Egamma << G4endl;
+
+            // Egamma = 500 * MeV;
+            fGeneratorActionTaggSys = new ClassGeneratorActionTaggSys();
+
+            fGeneratorActionTaggSys->SetEgamma(Egamma);
+            fGeneratorActionTaggSys->SetXXCell(xx_cell);
+            fGeneratorActionTaggSys->SetYYCell(yy_cell);
+            fGeneratorActionTaggSys->SetZZCell(zz_cell);
+
+            // fGeneratorActionTaggSys->GenerateElectronGEM(anEvent);
+            // auto fParticleGun2 = (fGeneratorActionTaggSys->GetParticleGun());
+            // fParticleGun2->GeneratePrimaryVertex(anEvent);
+        }
 #endif
 
 
@@ -2651,7 +2689,15 @@ namespace Cosmic {
 
         // #ifndef isGENforTAGG
         vertex = fGeneratorActionTaggSys->GenVertex(Xbeam, Ybeam, Xsigma_beam, Ysigma_beam);
-// #endif
+
+        vertex.rotateY(-alpha0_GEM); // поворот ячейки
+
+
+        xx_cell = vertex.getX();
+        yy_cell = vertex.getY();
+        zz_cell = vertex.getZ();
+
+        // #endif
 
         Egamma = efot * GeV;
 

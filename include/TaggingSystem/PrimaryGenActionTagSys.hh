@@ -135,6 +135,12 @@ namespace Cosmic
         G4ThreeVector GenVertex(G4double, G4double, G4double,
                                 G4double); //  метод генерации точки вылета из пучка по гауссу
 
+        void SetEgamma(G4double val) { Egamma = val; }
+        void SetVertex(G4ThreeVector val) { G4ThreeVector(xx_cell, yy_cell, zz_cell) = val; }
+        void SetXXCell(G4double val) { xx_cell = val; }
+        void SetYYCell(G4double val) { yy_cell = val; }
+        void SetZZCell(G4double val) { zz_cell = val; }
+
         G4double GetEgamma() { return Egamma; }
         G4ThreeVector GetVertex() { return G4ThreeVector(xx_cell, yy_cell, zz_cell); }
         G4double GetXXCell() { return xx_cell; }
