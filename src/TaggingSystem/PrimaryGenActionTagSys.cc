@@ -441,7 +441,7 @@ namespace Cosmic
         fParticleGun->SetParticlePosition(initial_pos);
 
 #if not defined(isGENforTAGG) or not defined(isGenGENBOS_plus_ElectronGEM)
-        fParticleGun->GeneratePrimaryVertex(event);
+        // fParticleGun->GeneratePrimaryVertex(event);
 #endif
 
 
@@ -466,7 +466,7 @@ namespace Cosmic
             fParticleGun_add->SetParticleMomentumDirection((PhotonBr_4vec_from_Ebeam.getV()).unit());
             //  fParticleGun_add->SetParticleMomentumDirection(rot_vec);
 #ifndef isGENforTAGG
-            fParticleGun_add->GeneratePrimaryVertex(event);
+            //  fParticleGun_add->GeneratePrimaryVertex(event);
 #endif
         }
     }

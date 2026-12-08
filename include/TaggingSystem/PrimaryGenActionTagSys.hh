@@ -129,7 +129,7 @@ namespace Cosmic
         void GenerateElectronGEM(G4Event *event);
 
         G4ParticleGun *GetParticleGun() { return fParticleGun; }
-
+        G4ParticleGun *GetParticleGun_add() { return fParticleGun_add; }
         G4double virtual_photon_random(G4double Egamma_min = 10., G4double Egamma_max = 700.);
 
         G4ThreeVector GenVertex(G4double, G4double, G4double,

@@ -392,14 +392,14 @@ namespace Cosmic {
             //  GenerateElectronGEM(anEvent);
 
             fGeneratorActionTaggSys->GenerateElectronGEM(anEvent);
-            fParticleGun = (fGeneratorActionTaggSys->GetParticleGun());
+            auto fParticleGun_ = (fGeneratorActionTaggSys->GetParticleGun());
             Egamma = fGeneratorActionTaggSys->GetEgamma();
             xx_cell = fGeneratorActionTaggSys->GetXXCell();
             yy_cell = fGeneratorActionTaggSys->GetYYCell();
             zz_cell = fGeneratorActionTaggSys->GetZZCell();
             dir_BR = fGeneratorActionTaggSys->Getdir_BR();
             Pgamma_br = fGeneratorActionTaggSys->GetPgamma_br();
-            // fParticleGun->GeneratePrimaryVertex(anEvent);
+            fParticleGun_->GeneratePrimaryVertex(anEvent);
 
             EventInfo *info = new EventInfo();
             //   pn2020EventInfo* info =(pn2020EventInfo*)anEvent->GetUserInformation();
