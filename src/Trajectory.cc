@@ -198,7 +198,7 @@ namespace Cosmic
                 }
 
 
-#ifdef isGenElectronGEM
+#if defined(isGenElectronGEM) // or defined(isGENforTAGG)
 
                 if (fParticleDefinition->GetPDGCharge() > 0.)
                     colour = G4Colour(1., 0., 0.);
@@ -235,6 +235,26 @@ namespace Cosmic
 #ifndef isGenElectronGEM
 
             pVVisManager->Draw(trajectoryLine);
+
+#endif
+
+#ifdef isGenGENBOS_plus_ElectronGEM
+
+            pVVisManager->Draw(trajectoryLine);
+
+#endif
+
+#ifdef isGENforTAGG
+            if (true and (fParticleDefinition->GetPDGCharge() < 0.)) // рисуем только электроны
+            {
+                if (fParticleDefinition->GetParticleName() == "e-")
+                {
+                    colour = G4Colour(0.0, 0.0, 1.0);
+                }
+                G4VisAttributes trajectoryLineAttribs(colour);
+                trajectoryLine.SetVisAttributes(&trajectoryLineAttribs);
+                pVVisManager->Draw(trajectoryLine);
+            }
 
 #endif
         }

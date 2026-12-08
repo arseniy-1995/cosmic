@@ -50,16 +50,17 @@
 #include "G4ThreeVector.hh"
 
 
+#include "../GENBOS/include//GenbosClass.hh"
 #include "EcoMug/EcoMug.h"
 #include "TaggingSystem/PrimaryGenActionTagSys.hh"
 
 #ifdef GENBOS
 
-#include "Genbos.hh"
-#include <unistd.h>
+// #include "Genbos.hh"
 #include <fcntl.h>
-#include "G4MTRunManager.hh"
+#include <unistd.h>
 #include "G4AutoLock.hh"
+#include "G4MTRunManager.hh"
 
 #include <TVector3.h>
 #include <TFoam.h>
@@ -69,6 +70,7 @@
 namespace Cosmic {
 
     class ClassGeneratorActionTaggSys;
+    class GenbosClass;
 
     namespace {
         G4Mutex aMutex = G4MUTEX_INITIALIZER;
@@ -77,13 +79,7 @@ namespace Cosmic {
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
     PrimaryGeneratorAction::PrimaryGeneratorAction() :
-        G4VUserPrimaryGeneratorAction(), fParticleGun(0), GenbosBool(0), cstep(100), countFlag("off"), rndmFlag("off"),
-        vertexFlag("off"), Mode(0),
-        beam_spectrum(2), // -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
-        target_type(2), //  -- target nucleus:  0-neutron 1-proton 2-deuteron
-        FileNum(0),
-        // FileNum(G4Threading::G4GetThreadId()),
-        EgMin(101 * MeV), EgMax(800 * MeV)
+        G4VUserPrimaryGeneratorAction(), fParticleGun(0), GenbosBool(0), FileNum(0)
 
     {
 
@@ -97,6 +93,10 @@ namespace Cosmic {
 
         this->DefineCommands();
 
+        // Получаем ID текущего потока
+        threadID = G4Threading::G4GetThreadId();
+        FileNum = threadID;
+        // FileNum = 0;
 
         fEcoMug = std::make_unique<EcoMug>();
 
@@ -128,34 +128,21 @@ namespace Cosmic {
         //G4AutoLock lock(&aMutex);
 
         if (GenbosBool == 1) {
+
             G4AutoLock lock(&aMutex);
 
-
-
            // lock.lock();
-#ifdef GENBOS
-           // lock.lock();
-            genbos_start_(&FileNum);
 
-            // SetMode(34);
-#endif // GENBOS
-
-            G4int n = beam_spectrum;
-#ifdef GENBOS
-
-            // genbos_beam_(&n, &EgMin, &EgMax);
-
-            G4float EgMean = (EgMax / GeV + EgMin / GeV) / 2.;
-            G4float EgWidht = (EgMax / GeV - EgMin / GeV) / 2.;
-            genbos_targ_(&target_type);
-            genbos_beam_(&n, &EgMean, &EgWidht);
-
-#endif // GENBOS
 
             // lock.unlock();
-            PrepareNames();
 
-              //fGenbosClass = new GenbosClass(&FileNum);
+
+            // fGenbosClass = new GenbosClass(FileNum);
+
+            for (G4int i = 0; i < 20; i++)
+            {
+                fGenbosClass[i] = new GenbosClass(&FileNum);
+            }
 
             // G4Threading::G4GetThreadId();
         }
@@ -223,15 +210,17 @@ namespace Cosmic {
 
     PrimaryGeneratorAction::~PrimaryGeneratorAction() {
         if (GenbosBool == 1) {
-            G4AutoLock lock(&aMutex);
+            //  G4AutoLock lock(&aMutex);
         }
 
 #ifdef GENBOS
-        genbos_stop_();
+        // genbos_stop_();
 #endif
         // lock.unlock();
 
         // delete fGenbosClass;
+        // delete fEcoMug;
+        // delete fGeneratorActionTaggSys;
         delete fParticleGun;
     }
 
@@ -287,7 +276,7 @@ namespace Cosmic {
         fParticleGun->GeneratePrimaryVertex(anEvent);
 
         fGeneratorActionTaggSys->GenerateElectronGEM(anEvent);
-        fParticleGun = (fGeneratorActionTaggSys->GetParticleGun());
+        auto fParticleGun_ = (fGeneratorActionTaggSys->GetParticleGun());
         Egamma = fGeneratorActionTaggSys->GetEgamma();
         xx_cell = fGeneratorActionTaggSys->GetXXCell();
         yy_cell = fGeneratorActionTaggSys->GetYYCell();
@@ -295,25 +284,25 @@ namespace Cosmic {
         dir_BR = fGeneratorActionTaggSys->Getdir_BR();
         Pgamma_br = fGeneratorActionTaggSys->GetPgamma_br();
 
-        // fParticleGun->GeneratePrimaryVertex(anEvent);
-
-        EventInfo *info = new EventInfo();
-        //   pn2020EventInfo* info =(pn2020EventInfo*)anEvent->GetUserInformation();
-        info->SetEgamma(500. * MeV);
-        info->SetNreac(1);
-        info->SetNp(1);
-        info->SetEntry(FileNum);
-        anEvent->SetUserInformation(info);
-
+        // fParticleGun_->GeneratePrimaryVertex(anEvent);
 
         // EventInfo *info = new EventInfo();
-        // //   EventInfo* info =(EventInfo*)anEvent->GetUserInformation();
-        // info->SetEgamma(Egamma);
-        // info->SetNreac(nreac);
-        // info->SetNp(np);
+        // //   pn2020EventInfo* info =(pn2020EventInfo*)anEvent->GetUserInformation();
+        // info->SetEgamma(500. * MeV);
+        // info->SetNreac(1);
+        // info->SetNp(1);
         // info->SetEntry(FileNum);
-        // info->SetPzz((G4UniformRand() > 0.5) ? Pzz1 : Pzz2);
         // anEvent->SetUserInformation(info);
+
+
+        EventInfo *info = new EventInfo();
+        //   EventInfo* info =(EventInfo*)anEvent->GetUserInformation();
+        info->SetEgamma(Egamma);
+        info->SetNreac(nreac);
+        info->SetNp(np);
+        info->SetEntry(FileNum);
+        info->SetPzz((G4UniformRand() > 0.5) ? Pzz1 : Pzz2);
+        anEvent->SetUserInformation(info);
 
 
 #endif
@@ -349,9 +338,9 @@ namespace Cosmic {
             fGeneratorActionTaggSys->SetYYCell(yy_cell);
             fGeneratorActionTaggSys->SetZZCell(zz_cell);
 
-            // fGeneratorActionTaggSys->GenerateElectronGEM(anEvent);
-            // auto fParticleGun2 = (fGeneratorActionTaggSys->GetParticleGun());
-            // fParticleGun2->GeneratePrimaryVertex(anEvent);
+            fGeneratorActionTaggSys->GenerateElectronGEM(anEvent);
+            auto fParticleGun2 = (fGeneratorActionTaggSys->GetParticleGun());
+            fParticleGun2->GeneratePrimaryVertex(anEvent);
         }
 #endif
 
@@ -430,8 +419,10 @@ namespace Cosmic {
            // GenerateGamma(anEvent);
            //  GenerateGenbos(anEvent);
         } else if (GenbosBool == 1) {
-            //genbos_start_(&FileNum);
+            // genbos_start_(&FileNum);
+
             G4AutoLock lock(&aMutex);
+
             //  G4cout<<"!!!"<< std::endl;
 
            // lock.unlock();
@@ -2631,116 +2622,14 @@ namespace Cosmic {
 
 
     void PrimaryGeneratorAction::GenerateGenbos(G4Event *event) {
-        //  fGenbosClass = new GenbosClass(&FileNum);
-
-        G4ThreeVector vertex;
-        G4ParticleTable *particleTable = G4ParticleTable::GetParticleTable();
-        G4ParticleDefinition *particle;
-        G4ParticleMomentum Momentum;
-
-        G4int qq = 0;
-
-        while (qq != 3) {
-
-#ifdef GENBOS
-
-            // if (Mode == 200)
-            // {
-            //     //  0-neutron 1-proton 2-deuteron
-            //     G4int target;
-            //     target = 1;
-            //     genbos_targ_(&target); // обязательно нужно задать мишень свободный водород
-            //
-            // }
-
-            genbos_event_(&efot, &nreac, &np, idg, cx, cy, cz);
-#endif //GENBOS
 
 
-            /*
+        fGenbosClass[threadID]->GenbosGenerator(event);
 
-           //fGenbosClass->SetEgMinMax(400.*MeV,650.*MeV);
-
-           fGenbosClass->GenbosGenerator();
-
-           efot = fGenbosClass->GetEfot();
-           nreac = fGenbosClass->GetNreac();
-           np = fGenbosClass->GetNp();
-           idg = fGenbosClass->GetId();
-           cx = fGenbosClass->GetPx();
-           cy = fGenbosClass->GetPy();
-           cz = fGenbosClass->GetPz();
-           */
-
-            for (G4int i = 0; i < np; i++)
-            {
-
-                // G4cerr<<"cx[i] = " <<cx[i]<<" cy[i] = " <<cy[i]<< " cz[i] = " <<cz[i] <<std::endl;
-                Momentum = G4ParticleMomentum(cx[i], cy[i], cz[i]);
-                if (Momentum.theta() < THDN) continue;
-                if (fabs(Momentum.phi() - PHIC) < DPHI) qq |= 1;
-                if (fabs(Momentum.phi() + PHIC) < DPHI) qq |= 2;
-            }
-        }
-
-// Vertex position  ------------
-
-        G4double Xbeam = 0., Ybeam = 0.;
-
-        // #ifndef isGENforTAGG
-        vertex = fGeneratorActionTaggSys->GenVertex(Xbeam, Ybeam, Xsigma_beam, Ysigma_beam);
-
-        vertex.rotateY(-alpha0_GEM); // поворот ячейки
-
-
-        xx_cell = vertex.getX();
-        yy_cell = vertex.getY();
-        zz_cell = vertex.getZ();
-
-        // #endif
-
-        Egamma = efot * GeV;
-
-
-        // G4cout<<"**** Eg="<<Egamma<<"  np="<<np<<G4endl;
-
-
-        for (int i = 0; i < np; i++) {
-            G4double mass, energy;
-            Momentum = G4ParticleMomentum(cx[i], cy[i], cz[i]);
-            Momentum *= GeV;
-
-            particle = particleTable->FindParticle(part_name[idg[i]]);
-
-            mass = particle->GetPDGMass();
-            energy = sqrt(Momentum.mag2() + pow(mass, 2.0)) - mass;
-
-#ifndef isGENforTAGG
-            fParticleGun->SetParticleEnergy(energy);
-            fParticleGun->SetParticleMomentumDirection(Momentum);
-            //     particleGun = new G4ParticleGun(1);
-            //     particleGun->SetParticleMomentum(Mom);
-            fParticleGun->SetParticleDefinition(particle);
-            fParticleGun->SetParticlePosition(vertex);
-            fParticleGun->GeneratePrimaryVertex(event);
-#endif
-
-#ifdef isGENforTAGG
-            // G4DynamicParticle *dynParticle = new G4DynamicParticle(particle, Momentum, energy);
-            // // 4. Создаем новый трек в текущей позиции и с текущим временем
-            // G4ThreeVector position = postStepPoint->GetPosition();
-            // G4double globalTime = postStepPoint->GetGlobalTime();
-            //
-            // newTrack = new G4Track(dynParticle, globalTime, position);
-            //
-            // // Обязательно указываем ID родительского трека и разрешаем трекинг
-            // newTrack->SetParentID(step->GetTrack()->GetTrackID());
-            // newTrack->SetTrackStatus(fAlive);
-            // // 5. Добавляем трек в список вторичных частиц текущего шага
-            // steppingManager->GetfSecondary()->push_back(newTrack);
-#endif
-            //     delete particleGun;
-        }
+        Egamma = fGenbosClass[threadID]->GetEgamma();
+        xx_cell = fGenbosClass[threadID]->GetXXCell();
+        yy_cell = fGenbosClass[threadID]->GetYYCell();
+        zz_cell = fGenbosClass[threadID]->GetZZCell();
 
 #ifndef isGENforTAGG
         EventInfo *info = new EventInfo();
@@ -2756,48 +2645,6 @@ namespace Cosmic {
 
     //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-    void PrimaryGeneratorAction::DoRandomize() {
-        // Привязка генератора к системному времени (через устройство)
-        // Этот метод работает только в Линукс
-
-        if (rndmFlag == "on") {
-// Randomizer ;-)
-            G4AutoLock lock(&aMutex);
-            G4int i = 0;
-            long prand = 1;
-
-#ifdef GENBOS
-            i = open("/dev/urandom", O_RDONLY);
-           // i = 5;
-#endif //GENBOS
-
-
-            if (i < 0) prand = time(NULL);
-            else {
-#ifdef GENBOS
-                read(i, &prand, sizeof(long));
-                close(i);
-#endif //GENBOS
-
-            }
-            prand &= 0xFFFFFF;
-            i = (G4int)prand;
-            CLHEP::HepRandom::setTheSeed(prand);
-            G4cout << "\n/\\/\\/\\ Randomizied !  prand = " << prand << " /\\/\\/\\" << G4endl;
-            ;
-#ifdef GENBOS
-            genbos_rand_(&i);
-#endif // GENBOS
-
-
-            // fGenbosClass->SetRandom(i);
-            // ---------------------
-        }
-    }
-
-
-
-    //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
     G4double generate_triangular(G4double a, G4double b, G4double c)
     {
@@ -2821,92 +2668,4 @@ namespace Cosmic {
 
     //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-    void PrimaryGeneratorAction::PrepareNames() {
-
-//       PDG-id                 g, e+, e-, mu+, mu-, pi0, pi+, pi-, K0L, K+, K-,
-        G4int partid[64] = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12,
-//                 n, p, K0S,eta,Lambda,sigma+,
-                    13, 14, 16, 17, 18, 19,
-                    //               sigma0,sigma-,omega,rho+,rho0,rho-
-                    20, 21, 60, 58, 57, 59,
-                    //               deuteron
-                    45, -1};
-const char partname[64][12] = {"gamma",  "e+",     "e-",     "mu+",     "mu-",    "pi0",    "pi+",  "pi-",
-                               "kaon0L", "kaon+",  "kaon-",  "neutron", "proton", "kaon0S", "eta",  "lambda",
-                                       "sigma+", "sigma0", "sigma-", "omega",   "rho+",   "rho0",   "rho-", "deuteron"};
-
-        for (G4int i = 0; i < 64; i++)
-{
-    part_name[i] = "";
-}
-G4int i = 0;
-while (partid[i] >= 0 && partid[i] < 64)
-        {
-            part_name[partid[i]] = partname[i];
-            i++;
-        }
-
-    }
-
-    //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-    void PrimaryGeneratorAction::SetMode(G4int val) {
-        int nreac, ireac[40];
-        Mode = val;
-        //   G4AutoLock lock(&aMutex);
-        if (Mode == 34)
-        {
-            // это p+n
-            memset(ireac, 0, sizeof(ireac));
-            nreac = 1;
-            ireac[0] = 34;
-            //fGenbosClass->SetMode(Mode);
-        }
-
-        if (Mode == 100)
-        {
-            // это тип 3 и 8 и 18 только реакции с двумя протонами и пи-мезоном(и)
-            memset(ireac, 0, sizeof(ireac));
-            nreac = 3;
-            ireac[0] = 3;
-            ireac[1] = 8;
-            ireac[2] = 18;
-            //fGenbosClass->SetMode(Mode);
-        }
-
-        if (Mode == 200)
-        {
-            // это тип 1,2,5,6,7,14,15 только реакции на водороде с протоном в конечном состоянии + фоновые
-            memset(ireac, 0, sizeof(ireac));
-            nreac = 7;
-            ireac[0] = 1;
-            ireac[1] = 2;
-            ireac[2] = 5;
-            ireac[3] = 6;
-            ireac[4] = 7;
-            ireac[5] = 15;
-            ireac[6] = 16;
-            //fGenbosClass->SetMode(Mode);
-
-#ifdef GENBOS
-           //  0-neutron 1-proton 2-deuteron
-            G4int target;
-            target_type = 1;
-            target = target_type;
-            genbos_targ_(&target); // обязательно нужно задать мишень свободный водород
-
-#endif //GENBOS
-        }
-
-         G4AutoLock lock(&aMutex);
-#ifdef GENBOS
-
-
-            genbos_reactions_(&nreac, ireac);
-            genbos_start_(&FileNum);
-#endif //GENBOS
-    }
-
-
-    //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 }

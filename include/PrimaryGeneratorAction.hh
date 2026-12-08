@@ -98,6 +98,7 @@ namespace Cosmic
 
     // class BetheHeitlerGenerator;
     class ClassGeneratorActionTaggSys;
+    class GenbosClass;
 
     /// The primary generator action class with particle gum.
     ///
@@ -149,25 +150,8 @@ namespace Cosmic
         ///// FOR GENBOS
     public:
         void GenerateGenbos(G4Event *event); // for pn-generator GENBOS
-        inline G4double GetEgamma() { return Egamma; };
+        inline G4double GetEgamma() { return Egamma; }
 
-        void SetRndmFlag(G4String val) { rndmFlag = val; }
-
-        void SetCountFlag(G4String val) { countFlag = val; }
-
-        void SetVertexFlag(G4String val) { vertexFlag = val; }
-
-        G4bool GetCountFlag() { return (countFlag == "on"); };
-
-        G4bool GetVertexFlag() { return (vertexFlag == "on"); };
-
-        void SetCStep(G4int val) { cstep = val; }
-
-        G4int GetCStep() { return cstep; }
-
-        void DoRandomize();
-
-        void SetMode(G4int val);
 
         void SetFileNum(G4int val) { FileNum = val; }
 
@@ -178,67 +162,9 @@ namespace Cosmic
             //   PrepareNames();
         }
 
-        void SetTargetType(G4int val)
-        {
-            target_type = val;
-            genbos_targ_(&target_type);
-        }
-
-        void SetBeamSpectrum(G4int val)
-        {
-            beam_spectrum = val;
-            G4float EgMean = (EgMax + EgMin) / 2.;
-            G4float EgWidht = (EgMax - EgMin) / 2.;
-            genbos_beam_(&beam_spectrum, &EgMean, &EgWidht);
-        }
 
         G4int GetGenbosBool() { return GenbosBool; }
 
-        void SetEgMin(G4double val)
-        {
-            EgMin = val / GeV;
-            G4int n = beam_spectrum;
-#ifdef GENBOS
-
-            // genbos_beam_(&n, &EgMin, &EgMax);
-
-            G4float EgMean = (EgMax + EgMin) / 2.;
-            G4float EgWidht = (EgMax - EgMin) / 2.;
-            genbos_beam_(&n, &EgMean, &EgWidht);
-
-#endif // GENBOS
-        }
-
-        void SetEgMax(G4double val)
-        {
-            EgMax = val / GeV;
-            G4int n = beam_spectrum;
-#ifdef GENBOS
-
-            // genbos_beam_(&n, &EgMin, &EgMax);
-
-            G4float EgMean = (EgMax + EgMin) / 2.;
-            G4float EgWidht = (EgMax - EgMin) / 2.;
-            genbos_beam_(&n, &EgMean, &EgWidht);
-#endif // GENBOS
-        }
-
-        void SetEgMinMax(G4double val_min, G4double val_max)
-        {
-            EgMin = val_min / GeV;
-            EgMax = val_max / GeV;
-            G4int n = beam_spectrum;
-
-#ifdef GENBOS
-
-            // genbos_beam_(&n, &EgMin, &EgMax);
-
-            G4float EgMean = (EgMax + EgMin) / 2.;
-            G4float EgWidht = (EgMax - EgMin) / 2.;
-            genbos_beam_(&n, &EgMean, &EgWidht);
-
-#endif // GENBOS
-        }
         //////
 
         enum class SkyShape
@@ -247,13 +173,10 @@ namespace Cosmic
             kSphere ///< Upper hemisphere of a sphere centred at the origin.
         };
 
-        G4String Getpart_name(G4int i) { return part_name[i]; }
 
-        G4int Getnp() { return np; }
-        G4float *Getcx() { return cx; }
-        G4float *Getcy() { return cy; }
-        G4float *Getcz() { return cz; }
-        G4int *Getidg() { return idg; }
+        //  GenbosClass *fGenbosClass = nullptr;
+        GenbosClass *fGenbosClass[20] = {nullptr};
+
 
     private:
         G4ParticleGun *fParticleGun = nullptr; // G4 particle gun
@@ -302,37 +225,19 @@ namespace Cosmic
         ///// FOR GENBOS
 
     private:
-        G4int GenbosBool;
+        G4int threadID = 0;
 
-        // GenbosClass *fGenbosClass = nullptr;
+        G4int GenbosBool;
+        G4int FileNum;
+
+        G4double Egamma;
 
         G4int cstep;
         G4String countFlag;
-        G4String rndmFlag;
-        G4String vertexFlag;
-        G4int Mode;
-        G4int FileNum;
-        G4double Egamma;
-        G4float EgMin;
-        G4float EgMax;
-        G4int target_type = 2; // 0-neutron 1-proton 2-deuteron
-        G4int beam_spectrum =  2; // 0-gaussian, 2-bremsstrahlung, 3-uniform
 
+        G4int nreac; //	nreac - reaction index
+        G4int np; //	np - number of generated particles
 
-        G4String part_name[64];
-
-        void PrepareNames();
-
-        G4float efot; // photon energy, GeV
-        G4int nreac; // reaction index
-        G4float vx;
-        G4float vy;
-        G4float vz;
-        G4int np; // number of generated particles
-        G4int *idg = new G4int[11]; //[np] // list of particle's indexes
-        G4float *cx = new G4float[11]; //[np] // lists of momentum components
-        G4float *cy = new G4float[11]; //[np]
-        G4float *cz = new G4float[11]; //[np]
 
         G4double xx_cell = 0.;
         G4double yy_cell = 0.;

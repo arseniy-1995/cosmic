@@ -37,19 +37,20 @@
 #include "PrimaryGeneratorAction.hh"
 
 //#include "G4ParticleGunMessenger.hh"
-#include "G4ParticleGun.hh"
+#include "../GENBOS/include/GenbosClass.hh"
 #include "G4Geantino.hh"
-#include "G4ThreeVector.hh"
+#include "G4ParticleGun.hh"
 #include "G4ParticleTable.hh"
-#include "G4UIdirectory.hh"
-#include "G4UIcmdWithoutParameter.hh"
-#include "G4UIcmdWithAString.hh"
-#include "G4UIcmdWithADoubleAndUnit.hh"
+#include "G4ThreeVector.hh"
 #include "G4UIcmdWith3Vector.hh"
 #include "G4UIcmdWith3VectorAndUnit.hh"
+#include "G4UIcmdWithADoubleAndUnit.hh"
+#include "G4UIcmdWithAString.hh"
 #include "G4UIcmdWithAnInteger.hh"
+#include "G4UIcmdWithoutParameter.hh"
+#include "G4UIdirectory.hh"
 #include "globals.hh"
-//#include <iostream.h>
+// #include <iostream.h>
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 namespace Cosmic {
@@ -159,36 +160,48 @@ namespace Cosmic {
 
 #ifdef GENBOS
 
+        G4int thredID = 0;
+
         if (command == GenbosBoolCmd) {
             fGeneratorAction->SetGenbosBool(GenbosBoolCmd->GetNewIntValue(newValue));
         }
         if (command == RndmCmd) {
-            fGeneratorAction->SetRndmFlag(newValue);
-            fGeneratorAction->DoRandomize();
+            fGeneratorAction->fGenbosClass[thredID]->SetRndmFlag(newValue);
+            fGeneratorAction->fGenbosClass[thredID]->DoRandomize();
         }
         if (command == CountCmd)
         {
-            fGeneratorAction->SetCountFlag(newValue);
+            fGeneratorAction->fGenbosClass[thredID]->SetCountFlag(newValue);
         }
         if (command == CStepCmd)
         {
-            fGeneratorAction->SetCStep(CStepCmd->GetNewIntValue(newValue));
+            fGeneratorAction->fGenbosClass[thredID]->SetCStep(CStepCmd->GetNewIntValue(newValue));
         }
         if (command == ModeCmd)
         {
-            fGeneratorAction->SetMode(ModeCmd->GetNewIntValue(newValue));
+            fGeneratorAction->fGenbosClass[thredID]->SetMode(ModeCmd->GetNewIntValue(newValue));
         }
         if (command == TargetTypeCmd)
         {
-            fGeneratorAction->SetTargetType(TargetTypeCmd->GetNewIntValue(newValue));
+            fGeneratorAction->fGenbosClass[thredID]->SetTargetType(TargetTypeCmd->GetNewIntValue(newValue));
         }
         if (command == BeamSpectrumCmd)
         {
-            fGeneratorAction->SetBeamSpectrum(BeamSpectrumCmd->GetNewIntValue(newValue)); }
-        if (command == VertexCmd) { fGeneratorAction->SetVertexFlag(newValue); }
+            fGeneratorAction->fGenbosClass[thredID]->SetBeamSpectrum(BeamSpectrumCmd->GetNewIntValue(newValue));
+        }
+        if (command == VertexCmd)
+        {
+            fGeneratorAction->fGenbosClass[thredID]->SetVertexFlag(newValue);
+        }
         if (command == EntryCmd) { fGeneratorAction->SetFileNum(EntryCmd->GetNewIntValue(newValue)); }
-        if (command == EgminCmd) { fGeneratorAction->SetEgMin(EgminCmd->GetNewDoubleValue(newValue)); }
-        if (command == EgmaxCmd) { fGeneratorAction->SetEgMax(EgmaxCmd->GetNewDoubleValue(newValue)); }
+        if (command == EgminCmd)
+        {
+            fGeneratorAction->fGenbosClass[thredID]->SetEgMin(EgminCmd->GetNewDoubleValue(newValue));
+        }
+        if (command == EgmaxCmd)
+        {
+            fGeneratorAction->fGenbosClass[thredID]->SetEgMax(EgmaxCmd->GetNewDoubleValue(newValue));
+        }
 
 #endif
     }

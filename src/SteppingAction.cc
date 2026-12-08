@@ -31,7 +31,7 @@
 
 #include "SteppingAction.hh"
 
-#include <oneapi/tbb/profiling.h>
+// #include <oneapi/tbb/profiling.h>
 
 #include "HistoManager.hh"
 #include "Run.hh"
@@ -56,6 +56,7 @@
 #include "StartTimeDetector/PMTSD.hh"
 #include "StartTimeDetector/SiPMSD.hh"
 
+#include "../GENBOS/include/GenbosClass.hh"
 #include "Constants.hh"
 #include "DetectorConstruction.hh"
 #include "PrimaryGeneratorAction.hh"
@@ -123,6 +124,7 @@ namespace Cosmic
     void SteppingAction::UserSteppingAction(const G4Step *step)
     {
 
+        G4int threadID = G4Threading::G4GetThreadId();
 
         // получение трека на выходе из магнита D2
 
@@ -248,7 +250,7 @@ namespace Cosmic
                 Double_t Egamma = 0.;
 
 #ifdef isGenGENBOS
-                if (false and (fPrimary->GetGenbosBool() == 1))
+                if (true and (fPrimary->GetGenbosBool() == 1))
                 {
                     // genbos_start_(&FileNum);
 
@@ -270,6 +272,7 @@ namespace Cosmic
                     G4TrackVector *fSecondary = const_cast<G4TrackVector *>(step->GetSecondary());
 
 
+                    //  G4AutoLock lock(&aMutex);
                     fPrimary->GenerateGenbos((G4Event *)event);
 
 
@@ -282,7 +285,8 @@ namespace Cosmic
                     G4ParticleTable *particleTable = G4ParticleTable::GetParticleTable();
                     G4ParticleDefinition *particle;
 
-                    nSecondaries = fPrimary->Getnp();
+                    nSecondaries = fPrimary->fGenbosClass[threadID]->GetNp();
+
 
                     if (nSecondaries < 1)
                         nSecondaries = 0;
@@ -290,14 +294,21 @@ namespace Cosmic
                     for (G4int i = 0; i < nSecondaries; ++i)
                     {
                         G4double mass, energy;
-                        auto Momentum =
-                            G4ParticleMomentum(fPrimary->Getcx()[i], fPrimary->Getcy()[i], fPrimary->Getcz()[i]);
+                        auto Momentum = G4ParticleMomentum(fPrimary->fGenbosClass[threadID]->GetPx()[i],
+                                                           fPrimary->fGenbosClass[threadID]->GetPy()[i],
+                                                           fPrimary->fGenbosClass[threadID]->GetPz()[i]);
                         Momentum *= GeV;
 
 
                         //  particle = particleTable->FindParticle(part_name[idg[i]]);
-                        particle = particleTable->FindParticle(fPrimary->Getpart_name(fPrimary->Getidg()[i]));
-                        G4ParticleDefinition *secondaryDef = G4ParticleTable::GetParticleTable()->FindParticle("mu-");
+                        particle = particleTable->FindParticle(fPrimary->fGenbosClass[threadID]->Getpart_name(
+                            fPrimary->fGenbosClass[threadID]->GetId()[i]));
+                        // G4ParticleDefinition *secondaryDef =
+                        // G4ParticleTable::GetParticleTable()->FindParticle("mu-");
+                        G4ParticleDefinition *secondaryDef = G4ParticleTable::GetParticleTable()->FindParticle(
+                            fPrimary->fGenbosClass[threadID]->Getpart_name(
+                                fPrimary->fGenbosClass[threadID]->GetId()[i]));
+
 
                         mass = secondaryDef->GetPDGMass();
                         energy = sqrt(Momentum.mag2() + pow(mass, 2.0)) - mass;
@@ -310,9 +321,11 @@ namespace Cosmic
                         // G4double globalTime = postStepPoint->GetGlobalTime();
                         G4double globalTime = preStepPoint->GetGlobalTime();
 
-                        G4cerr << nSecondaries << " " << Egamma << " " << fPrimary->Getcx()[i] << " "
-                               << fPrimary->Getcy()[i] << " " << fPrimary->Getcz()[i] << " "
-                               << fPrimary->Getpart_name(fPrimary->Getidg()[i]) << " " << position << G4endl;
+                        // G4cerr << nSecondaries << " " << Egamma << " " << fPrimary->fGenbosClass->GetPx()[i] << " "
+                        //        << fPrimary->fGenbosClass->GetPy()[i] << " " << fPrimary->fGenbosClass->GetPz()[i] <<
+                        //        " "
+                        //        << fPrimary->fGenbosClass->Getpart_name(fPrimary->fGenbosClass->GetId()[i]) << " " <<
+                        //        position << G4endl;
 
                         G4Track *parentTrack = step->GetTrack();
                         G4Track *newTrack = newTrack = new G4Track(dynParticle, globalTime, position);
@@ -324,10 +337,11 @@ namespace Cosmic
 
                         // 5. Добавляем трек в список вторичных частиц текущего шага
                         //  steppingManager->GetfSecondary()->push_back(newTrack);
+                        //  G4AutoLock lock(&aMutex);
                         fSecondary->push_back(newTrack);
                     }
 
-                    G4cerr << G4endl;
+                    //  G4cerr << G4endl;
 
 
                     // delete fGenbosClass;
@@ -370,6 +384,9 @@ namespace Cosmic
 
 
                 // #ifndef isGenGENBOS
+
+                // G4AutoLock lock(&aMutex);
+
                 Egamma = fPrimary->GetEgamma();
                 // #endif
 

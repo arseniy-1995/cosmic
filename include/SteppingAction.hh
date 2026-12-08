@@ -56,6 +56,8 @@ namespace Cosmic
 
         ~SteppingAction();
 
+        PrimaryGeneratorAction *fPrimary = nullptr;
+
         // method from the base class
         void UserSteppingAction(const G4Step *) override;
 
@@ -137,7 +139,7 @@ namespace Cosmic
 
         DetectorConstruction *fDetector = nullptr;
         EventAction *fEventAction = nullptr;
-        PrimaryGeneratorAction *fPrimary = nullptr;
+
         G4int fVerbose;
 
         G4bool fOneStepPrimaries;

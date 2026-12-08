@@ -1,0 +1,364 @@
+//
+// Created by Арсений Юрченко on 29.10.2022.
+//
+
+#ifndef COSMIC_GENBOSCLASS_HH
+#define COSMIC_GENBOSCLASS_HH
+
+// #include "../GENBOS/include/GenbosClass.hh"
+#include <G4Event.hh>
+#include <G4ParticleGun.hh>
+
+
+#include "G4SystemOfUnits.hh"
+#include "globals.hh"
+
+#include "Constants.hh"
+
+namespace
+{
+    G4Mutex aMutex = G4MUTEX_INITIALIZER;
+}
+
+
+extern "C" {
+
+void genbos_reactions_(int *nreac, int *ireac);
+//	nreac -- number of considered reactions
+//	ireac[nreac] -- list of considered reactions
+
+void genbos_targ_(int *tg);
+//	tg -- target nucleus:  0-neutron 1-proton 2-deuteron
+
+void genbos_beam_(int *be, float *eg, float *ew);
+//	be -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
+//	eg -- Egamma mean
+//	ew -- Egamma width/2
+//  -->  egmin = eg - ew  ;   egmax = eg + ew
+
+
+void genbos_start_(int *RN);
+
+void genbos_stop_();
+
+void genbos_event_(float *efot, int *nreac, int *np, int *id, float *px, float *py, float *pz);
+//	efot - photon energy, GeV
+//	nreac - reaction index
+//	np - number of generated particles
+//	id[np] - list of particle's indexes
+//	px[np],py[np],pz[np] - lists of momentum components
+
+void genbos_rand_(int *ix);
+//	ix -- random seed
+}
+
+// #define GENBOSCLASSON
+
+namespace Cosmic {
+
+    class ClassGeneratorActionTaggSys;
+
+    // #ifdef GENBOSCLASSON
+    class GenbosClass {
+
+
+    public:
+        GenbosClass(G4int *RN);
+
+        ~GenbosClass();
+
+        void GenbosGenerator(G4Event *event);
+
+        void SetRndmFlag(G4String val) { rndmFlag = val; }
+
+        void SetCountFlag(G4String val) { countFlag = val; }
+
+        void SetVertexFlag(G4String val) { vertexFlag = val; }
+
+        G4bool GetCountFlag() { return (countFlag == "on"); };
+
+        G4bool GetVertexFlag() { return (vertexFlag == "on"); };
+
+        void SetCStep(G4int val) { cstep = val; }
+
+        G4int GetCStep() { return cstep; }
+
+        void SetGenbosBool(G4int val)
+        {
+            GenbosBool = val;
+            //    genbos_start_(&FileNum);
+            //   PrepareNames();
+        }
+
+        void SetTargetType(G4int val)
+        {
+
+            // G4AutoLock lock(&aMutex);
+
+            target_type = val;
+            genbos_targ_(&target_type);
+        }
+
+        void SetBeamSpectrum(G4int val)
+        {
+
+            // G4AutoLock lock(&aMutex);
+
+            beam_spectrum = val;
+            G4float EgMean = (EgMax + EgMin) / 2.;
+            G4float EgWidht = (EgMax - EgMin) / 2.;
+            genbos_beam_(&beam_spectrum, &EgMean, &EgWidht);
+        }
+
+        G4int GetGenbosBool() { return GenbosBool; }
+
+        void SetEgMin(G4double val_min) {
+
+            // G4AutoLock lock(&aMutex);
+
+            G4float EgMin = val_min / GeV;
+            G4int n = beam_spectrum;
+
+            // n = 2;
+            // genbos_beam_(&n, &EgMin, &few);
+            fbe = n;
+            feg = EgMin;
+
+#ifdef GENBOS
+            // genbos_beam_(&n, &EgMin, &EgMax);
+
+            G4float EgMean = (EgMax + EgMin) / 2.;
+            G4float EgWidht = (EgMax - EgMin) / 2.;
+
+            // genbos_start_(&FileNum);
+            //  genbos_start_(&FileNum);
+            // genbos_targ_(&target_type);
+            genbos_beam_(&n, &EgMean, &EgWidht);
+
+            //  genbos_targ_(&target_type);
+
+
+            //  genbos_reactions_(&fnreac, fireac);
+
+
+#endif // GENBOS
+        }
+
+        void SetEgMax(G4double val_max) {
+
+            // G4AutoLock lock(&aMutex);
+
+            G4float EgMax = val_max / GeV;
+            G4int n = beam_spectrum;
+
+            //  n = 2;
+            // genbos_beam_(&n, &feg, &EgMax);
+
+            fbe = n;
+            few = EgMax;
+#ifdef GENBOS
+            // genbos_beam_(&n, &EgMin, &EgMax);
+
+            G4float EgMean = (EgMax + EgMin) / 2.;
+            G4float EgWidht = (EgMax - EgMin) / 2.;
+
+            genbos_start_(&FileNum);
+            genbos_targ_(&target_type);
+            genbos_beam_(&n, &EgMean, &EgWidht);
+
+#endif // GENBOS
+        }
+
+        void SetEgMinMax(G4double val_min, G4double val_max) {
+
+            //   G4AutoLock lock(&aMutex);
+
+            EgMin = val_min / GeV;
+            EgMax = val_max / GeV;
+            G4int n = beam_spectrum;
+
+            // n = 2;
+
+            // genbos_beam_(&n, &EgMin, &EgMax);
+            fbe = n;
+            feg = EgMin;
+            few = EgMax;
+
+#ifdef GENBOS
+
+            // genbos_beam_(&n, &EgMin, &EgMax);
+
+            G4float EgMean = (EgMax + EgMin) / 2.;
+            G4float EgWidht = (EgMax - EgMin) / 2.;
+
+            genbos_start_(&FileNum);
+            genbos_targ_(&target_type);
+            genbos_beam_(&n, &EgMean, &EgWidht);
+
+
+#endif // GENBOS
+        }
+
+        void DoRandomize();
+        void SetRandom(G4int ix) {
+            // G4AutoLock lock(&aMutex);
+            genbos_rand_(&ix);
+            fix = ix;
+        }
+
+        void SetMode(G4int val_mode);
+
+        G4float GetEfot()
+        {
+            G4AutoLock lock(&aMutex);
+            return fefot;
+        }
+        G4float GetEgamma()
+        {
+            G4AutoLock lock(&aMutex);
+            return Egamma;
+        };
+
+        G4double GetXXCell()
+        {
+            G4AutoLock lock(&aMutex);
+            return xx_cell;
+        }
+        G4double GetYYCell()
+        {
+            G4AutoLock lock(&aMutex);
+            return yy_cell;
+        }
+        G4double GetZZCell()
+        {
+            G4AutoLock lock(&aMutex);
+            return zz_cell;
+        }
+
+        G4int GetNreac()
+        {
+            G4AutoLock lock(&aMutex);
+            return fnreac;
+        }
+
+        G4String Getpart_name(G4int i)
+        {
+            G4AutoLock lock(&aMutex);
+            return part_name[i];
+        }
+
+        G4int GetNp()
+        {
+            G4AutoLock lock(&aMutex);
+            return fnp;
+        }
+        G4int *GetId()
+        {
+            G4AutoLock lock(&aMutex);
+            return fid;
+        }
+        G4float *GetPx()
+        {
+            G4AutoLock lock(&aMutex);
+            return fpx;
+        }
+        G4float *GetPy()
+        {
+            G4AutoLock lock(&aMutex);
+            return fpy;
+        }
+        G4float *GetPz()
+        {
+            G4AutoLock lock(&aMutex);
+            return fpz;
+        }
+
+        G4int GetIx()
+        {
+            G4AutoLock lock(&aMutex);
+            return fix;
+        }
+
+        G4int GetBe()
+        {
+            G4AutoLock lock(&aMutex);
+            return fbe;
+        }
+
+        G4int GetRN()
+        {
+            G4AutoLock lock(&aMutex);
+            return fRN;
+        }
+
+
+    private:
+        G4int GenbosBool;
+
+        G4ParticleGun *fParticleGun = nullptr; // G4 particle gun
+
+        ClassGeneratorActionTaggSys *fGeneratorActionTaggSys = nullptr;
+
+        // for genbos_reactions_(int* nreac, int *ireac)
+        // G4int fnreac; //	nreac -- number of considered reactions
+        G4int *fireac; //	ireac[nreac] -- list of considered reactions
+
+        // for genbos_targ_(int* tg)
+        G4int ftg; //	tg -- target nucleus:  0-neutron 1-proton 2-deuteron
+
+        // for genbos_beam_(int* be, float* eg, float* ew)
+        G4int fbe; //	be -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
+        G4float feg; //	eg -- Egamma mean //     -->  emin = eg - ew
+        G4float few; //	emax = eg + ew //	ew -- Egamma width/2
+
+
+        // genbos_start_(int *RN)
+        G4int fRN;
+
+        // for genbos_stop_()
+
+
+        G4int cstep;
+        G4String countFlag;
+        G4String rndmFlag;
+        G4String vertexFlag;
+        G4int Mode;
+        G4int FileNum;
+        G4float Egamma;
+        G4float EgMin;
+        G4float EgMax;
+        G4int target_type = 2; // 0-neutron 1-proton 2-deuteron
+        G4int beam_spectrum = 2; // 0-gaussian, 2-bremsstrahlung, 3-uniform
+
+        G4String part_name[64];
+
+        G4double xx_cell = 0.;
+        G4double yy_cell = 0.;
+        G4double zz_cell = 0.;
+
+        void PrepareNames();
+
+        // for genbos_event_(float* efot, int* nreac, int* np, int *id, float *px, float* py, float* pz)
+
+        G4float fefot; //	efot - photon energy, GeV
+        G4int fnreac; //	nreac - reaction index
+        G4float vx;
+        G4float vy;
+        G4float vz;
+        G4int fnp; //	np - number of generated particles
+        G4int *fid = new G4int[11]; //	id[np] - list of particle's indexes
+        G4float *fpx = new G4float[11]; //	px[np],py[np],pz[np] - lists of momentum components
+        G4float *fpy = new G4float[11];
+        G4float *fpz = new G4float[11];
+
+        // for genbos_rand_(int *ix)
+
+        G4int fix; //	ix -- random seed
+
+
+    };
+// #endif // GENBOSCLASSON
+
+} // namespace Cosmic
+
+#endif //COSMIC_GENBOSCLASS_HH

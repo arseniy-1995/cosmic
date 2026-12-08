@@ -83,7 +83,7 @@ void ActionInitialization::Build() const
     SteppingAction *stepping = new SteppingAction(fDetector, eventAction, primary);
 
     SetUserAction(new RunAction(eventAction));
-    SetUserAction(new TrackingAction()); // нужно обязательно подключать, иначе зависает при рисовании траеторий
+    // SetUserAction(new TrackingAction()); // нужно обязательно подключать, иначе зависает при рисовании траеторий
 
     SetUserAction(stepping); // new SteppingAction(event)
 }

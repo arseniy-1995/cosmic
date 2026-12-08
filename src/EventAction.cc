@@ -70,7 +70,12 @@
 #include "Trajectory.hh"
 
 // using std::array;
-//using std::vector;
+// using std::vector;
+
+namespace
+{
+    G4Mutex aMutex = G4MUTEX_INITIALIZER;
+}
 
 namespace
 {
@@ -3246,6 +3251,8 @@ fVC_N[1].assign(fVC_N[1].size(), 0);
         // Print per event (modulo n)
         //
 
+        // G4AutoLock lock(&aMutex);
+
         auto eventID = event->GetEventID();
         auto printModulo = G4RunManager::GetRunManager()->GetPrintProgress();
 
@@ -3275,6 +3282,7 @@ fVC_N[1].assign(fVC_N[1].size(), 0);
 
         // fill histograms
 #ifndef isGenLQ
+
 #ifdef PF1_FAT
         if (plastic_fat_nsys1Hit[0]->GetEdep() > plastic_fat_threshold) {
             analysisManager->FillH1(0, plastic_fat_nsys1Hit[0]->GetEdep() / MeV);
@@ -3287,7 +3295,9 @@ fVC_N[1].assign(fVC_N[1].size(), 0);
             analysisManager->FillH1(3, plastic_fat_nsys2Hit[0]->GetTrackLength() / cm);
         }
 #endif
+
 #endif
+
         if (vertex_energy > 0) analysisManager->FillH1(8, vertex_energy / MeV);
         if (vertex_Energy_gamma > 0) analysisManager->FillH1(9, vertex_Energy_gamma / MeV);
 
@@ -3309,6 +3319,7 @@ fVC_N[1].assign(fVC_N[1].size(), 0);
         //     analysisManager->FillNtupleDColumn(1, hit->GetTrackLength());
         //   }
         //   if(plastic_fat_nsys1Hit[0]->GetEdep()/MeV>1. && plastic_fat_nsys2Hit[0]->GetEdep()/MeV>1.) {
+
         analysisManager->FillNtupleIColumn(0, vertex_number_event);
 #ifndef isGenLQ
 #ifdef PF1_FAT

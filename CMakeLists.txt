@@ -64,9 +64,12 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include
 # Locate sources and headers for this project
 # NB: headers are included so they will show up in IDEs
 #
-file(GLOB sources ${PROJECT_SOURCE_DIR}/src/*.cc)
-file(GLOB headers ${PROJECT_SOURCE_DIR}/include/*.hh)
+file(GLOB sources ${PROJECT_SOURCE_DIR}/src/*.cc ${PROJECT_SOURCE_DIR}/GENBOS/src/*.cc)
+file(GLOB headers ${PROJECT_SOURCE_DIR}/include/*.hh ${PROJECT_SOURCE_DIR}/GENBOS/include/*.hh)
 file(GLOB headers ${PROJECT_SOURCE_DIR}/src/EcoMug/*.h)
+
+#file(GLOB sources ${PROJECT_SOURCE_DIR}/GENBOS/src/*.cc)
+#file(GLOB headers ${PROJECT_SOURCE_DIR}/GENBOS/include/*.hh)
 
 #file(GLOB headers ${PROJECT_SOURCE_DIR}/../start_time_detector/include/StartTimeDetector/MainVolStartTimeDetector.hh)
 #file(GLOB headers ${PROJECT_SOURCE_DIR}/../start_time_detector/src/StartTimeDetector/MainVolStartTimeDetector.cc)
@@ -209,6 +212,8 @@ target_link_libraries(cosmic PUBLIC ROOT::RIO ROOT::Net ROOT::MathCore ${ROOT_LI
 target_include_directories(cosmic PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/../cosmic/src/TaggingSystem
         ${CMAKE_CURRENT_SOURCE_DIR}/../cosmic/include/TaggingSystem
+        ${CMAKE_CURRENT_SOURCE_DIR}/../GENBOS/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/../GENBOS/include
 )
 
 target_include_directories(cosmic PRIVATE
