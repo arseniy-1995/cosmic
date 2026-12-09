@@ -9,6 +9,9 @@
 #include <G4Event.hh>
 #include <G4ParticleGun.hh>
 #include "../GENBOS/include/GenbosExtern.hh"
+// #include "../GENBOS/src/GenbosExtern.cc"
+
+#include <G4LorentzVector.hh>
 
 
 #include "G4SystemOfUnits.hh"
@@ -45,7 +48,8 @@ namespace Cosmic {
 
         ~GenbosClass();
 
-        void GenbosGenerator(G4Event *event);
+        void GenbosGenerator(G4Event *event, G4LorentzVector &electron_initial_4vec,
+                             G4LorentzVector &electron_final_4vec);
 
         void SetRndmFlag(G4String val) { rndmFlag = val; }
 
@@ -74,7 +78,7 @@ namespace Cosmic {
             // G4AutoLock lock(&aMutex);
 
             target_type[threadID] = val;
-            genbos_targ_(&target_type[threadID]);
+            genbos_targ(&target_type[threadID]);
         }
 
         void SetBeamSpectrum(G4int val)
@@ -85,7 +89,7 @@ namespace Cosmic {
             beam_spectrum[threadID] = val;
             G4float EgMean = (EgMax + EgMin) / 2.;
             G4float EgWidht = (EgMax - EgMin) / 2.;
-            genbos_beam_(&beam_spectrum[threadID], &EgMean, &EgWidht);
+            genbos_beam(&beam_spectrum[threadID], &EgMean, &EgWidht);
         }
 
         G4int GetGenbosBool() { return GenbosBool; }
@@ -111,7 +115,7 @@ namespace Cosmic {
             // genbos_start_(&FileNum);
             //  genbos_start_(&FileNum);
             // genbos_targ_(&target_type);
-            genbos_beam_(&n, &EgMean, &EgWidht);
+            genbos_beam(&n, &EgMean, &EgWidht);
 
             //  genbos_targ_(&target_type);
 
@@ -140,9 +144,9 @@ namespace Cosmic {
             G4float EgMean = (EgMax + EgMin) / 2.;
             G4float EgWidht = (EgMax - EgMin) / 2.;
 
-            genbos_start_(&FileNum[threadID]);
-            genbos_targ_(&target_type[threadID]);
-            genbos_beam_(&n, &EgMean, &EgWidht);
+            genbos_start(&FileNum[threadID]);
+            genbos_targ(&target_type[threadID]);
+            genbos_beam(&n, &EgMean, &EgWidht);
 
 #endif // GENBOS
         }
@@ -169,9 +173,9 @@ namespace Cosmic {
             G4float EgMean = (EgMax + EgMin) / 2.;
             G4float EgWidht = (EgMax - EgMin) / 2.;
 
-            genbos_start_(&FileNum[threadID]);
-            genbos_targ_(&target_type[threadID]);
-            genbos_beam_(&n, &EgMean, &EgWidht);
+            genbos_start(&FileNum[threadID]);
+            genbos_targ(&target_type[threadID]);
+            genbos_beam(&n, &EgMean, &EgWidht);
 
 
 #endif // GENBOS
@@ -180,7 +184,7 @@ namespace Cosmic {
         void DoRandomize();
         void SetRandom(G4int ix) {
             // G4AutoLock lock(&aMutex);
-            genbos_rand_(&ix);
+            genbos_rand(&ix);
             fix[threadID] = ix;
         }
 
@@ -279,7 +283,27 @@ namespace Cosmic {
 
 
     private:
+        // for extern
+
+
+        void genbos_reactions(int *nreac, int *ireac);
+
+        void genbos_targ(int *tg);
+
+        void genbos_beam(int *be, float *eg, float *ew);
+
+        void genbos_start(int *RN);
+
+        void genbos_stop();
+
+        void genbos_event(float *efot, int *nreac, int *np, int *id, float *px, float *py, float *pz);
+
+        void genbos_rand(int *ix);
+
+
         G4int GenbosBool;
+
+        G4LorentzVector particle_genbos_4vec;
 
         G4ParticleGun *fParticleGun = nullptr; // G4 particle gun
 

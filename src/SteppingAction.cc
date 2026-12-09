@@ -430,7 +430,7 @@ namespace Cosmic
                 Electron_3vec_initial.setMag(Pe_initial);
                 // Electron_4vec_initial.setVect(Pe_vec_initial);
                 // Electron_4vec_initial.setE(Eelectron_initial + Me); // полная энергия
-                Electron_4vec_initial.setVectMag(Electron_3vec_initial, Me * MeV);
+                Electron_4vec_initial.setVectM(Electron_3vec_initial, Me * MeV);
 
                 // тормозной фотон
 
@@ -439,9 +439,9 @@ namespace Cosmic
                 G4double Pgamma_br = fPrimary->GetPgamma_br();
                 PhotonBr_3vec.setMag(Pgamma_br);
                 // PhotonBr_3vec = G4ThreeVector(0.,0.,0.); // зануление
-                PhotonBr_4vec.setVectMag(PhotonBr_3vec, 0.);
+                PhotonBr_4vec.setVectM(PhotonBr_3vec, 0.);
 
-                // PhotonBr_4vec.setVectMag(G4ThreeVector(0.,0.,0.),0.); // зануление
+                // PhotonBr_4vec.setVectM(G4ThreeVector(0.,0.,0.),0.); // зануление
                 PhotonBr_4vec = G4LorentzVector(PhotonBr_4vec.rotateUz(initial_momentum_direction.unit()));
 
                 // электрон после

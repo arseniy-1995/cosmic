@@ -236,6 +236,9 @@ namespace Cosmic
 
         G4double Egamma;
 
+        G4LorentzVector *electron_initial_4vec;
+        G4LorentzVector *electron_final_4vec;
+
         G4int cstep;
         G4String countFlag;
 
@@ -598,7 +601,7 @@ namespace Cosmic
             G4ThreeVector Pe_vec_initial(0., 0., Pe_initial_z);
             // Pelectron_initial.setVect(Pe_vec_initial);
             // Pelectron_initial.setE(Eelectron_initial + Me); // полная энергия
-            Pelectron_initial.setVectMag(Pe_vec_initial, Me);
+            Pelectron_initial.setVectM(Pe_vec_initial, Me);
 
             // `добавление испульса протона в дейтроне
             // перейдем в систему отсчета движищегося протона
@@ -719,10 +722,10 @@ namespace Cosmic
             PN_proton_in_deuteron_3vec.setMag(Pfermi);
             PN_proton_in_deuteron_3vec.setTheta(Arnd);
             PN_proton_in_deuteron_3vec.setPhi(Brnd);
-            PN_proton_in_deuteron.setVectMag(PN_proton_in_deuteron_3vec, red_mass_p);
+            PN_proton_in_deuteron.setVectM(PN_proton_in_deuteron_3vec, red_mass_p);
 
 
-            Pproton_initial.setVectMag(PN_proton_in_deuteron_3vec, red_mass_p);
+            Pproton_initial.setVectM(PN_proton_in_deuteron_3vec, red_mass_p);
             // Pproton_initial.setVect(PN_proton_in_deuteron_3vec);
             // Pproton_initial.setE(sqrt(red_mass_p*red_mass_p+Pfermi*Pfermi));
             //
@@ -894,7 +897,7 @@ namespace Cosmic
             Pe_vec_final.setTheta(theta_e);
             Pe_vec_final.setPhi(phi_e);
 
-            Pelectron_rest_final.setVectMag(Pe_vec_final, Me);
+            Pelectron_rest_final.setVectM(Pe_vec_final, Me);
 
 
             G4double Eproton_final = (1. - 1. / rc) * Eelectron_initial; // кин энергия протона
@@ -911,7 +914,7 @@ namespace Cosmic
             Pp_vec_final.setTheta(theta_proton_final);
             Pp_vec_final.setPhi(phi_proton_final);
 
-            Pproton_rest_final.setVectMag(Pp_vec_final, Mp);
+            Pproton_rest_final.setVectM(Pp_vec_final, Mp);
 
             // обратный поворот
 

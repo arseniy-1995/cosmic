@@ -58,6 +58,8 @@ namespace Cosmic {
         G4int nofParticles = 1;
         fParticleGun = new G4ParticleGun(nofParticles);
 
+        // particle_genbos_4vec = new G4LorentzVector();
+
         // fid = new G4int *[MAX_THRED_ID];
         // fpx = new G4float *[MAX_THRED_ID];
         // fpy = new G4float *[MAX_THRED_ID];
@@ -92,7 +94,7 @@ namespace Cosmic {
 
             // DoRandomize();
 
-            genbos_start_(&FileNum[threadID]);
+            genbos_start(&FileNum[threadID]);
             // genbos_start_(0);
 
 
@@ -106,8 +108,8 @@ namespace Cosmic {
 
             G4float EgMean = (EgMax / GeV + EgMin / GeV) / 2.;
             G4float EgWidht = (EgMax / GeV - EgMin / GeV) / 2.;
-            genbos_targ_(&target_type[threadID]);
-            genbos_beam_(&n, &EgMean, &EgWidht);
+            genbos_targ(&target_type[threadID]);
+            genbos_beam(&n, &EgMean, &EgWidht);
 
 #endif // GENBOS
 
@@ -132,11 +134,11 @@ namespace Cosmic {
         // delete fpy;
         //  delete fpz;
 
-        genbos_stop_();
-
+        genbos_stop();
     }
 
-    void GenbosClass::GenbosGenerator(G4Event *event)
+    void GenbosClass::GenbosGenerator(G4Event *event, G4LorentzVector &electron_initial_4vec,
+                                      G4LorentzVector &electron_final_4vec)
     {
 
         //  DoRandomize();
@@ -165,9 +167,9 @@ namespace Cosmic {
             // }
 
             G4AutoLock lock(&aMutex);
-            genbos_event_(&fefot[threadID], &fnreac[threadID], &fnp[threadID], fid[threadID].data(),
-                          fpx[threadID].data(), fpy[threadID].data(), fpz[threadID].data());
-            // genbos_event_(&fefot[threadID], &fnreac[threadID], &fnp[threadID], fid[threadID], fpx[threadID],
+            genbos_event(&fefot[threadID], &fnreac[threadID], &fnp[threadID], fid[threadID].data(),
+                         fpx[threadID].data(), fpy[threadID].data(), fpz[threadID].data());
+            // genbos_event(&fefot[threadID], &fnreac[threadID], &fnp[threadID], fid[threadID], fpx[threadID],
             //             fpy[threadID], fpz[threadID]);
 #endif // GENBOS
 
@@ -223,11 +225,12 @@ namespace Cosmic {
 
         // G4cout<<"**** Eg="<<Egamma<<"  np="<<np<<G4endl;
 
+        // electron_final_4vec = electron_initial_4vec;
 
         for (int i = 0; i < fnp[threadID]; i++)
         {
             G4double mass = 0.;
-            G4double energy = 0.;
+            G4double kinetic_energy = 0.;
 
             Momentum = G4ParticleMomentum(fpx[threadID][i], fpy[threadID][i], fpz[threadID][i]);
             Momentum *= GeV;
@@ -235,10 +238,24 @@ namespace Cosmic {
             particle = particleTable->FindParticle(part_name[threadID][fid[threadID][i]]);
 
             mass = particle->GetPDGMass();
-            energy = sqrt(Momentum.mag2() + pow(mass, 2.0)) - mass;
+            kinetic_energy = sqrt(Momentum.mag2() + pow(mass, 2.0)) - mass;
+
+
+            G4double Pparticle_genbos_initial = sqrt(kinetic_energy * (kinetic_energy + 2. * mass)); // модуль импульса
+
+
+            // particle_genbos_4vec.setVectM(Momentum, mass);
+            // particle_genbos_4vec.setVectM(G4ThreeVector(0,0.,0.), 400 * MeV);
+
+            particle_genbos_4vec.setVect(Momentum);
+            particle_genbos_4vec.setE(kinetic_energy + mass);
+
+            // electron_final_4vec->operator-=particle_genbos_4vec;
+            // electron_final_4vec->operator-=(particle_genbos_4vec->);
+            electron_final_4vec -= particle_genbos_4vec;
 
 #ifndef isGENforTAGG
-            fParticleGun->SetParticleEnergy(energy);
+            fParticleGun->SetParticleEnergy(kinetic_energy);
             fParticleGun->SetParticleMomentumDirection(Momentum);
             //     particleGun = new G4ParticleGun(1);
             //     particleGun->SetParticleMomentum(Mom);
@@ -301,7 +318,7 @@ namespace Cosmic {
             ;
 #ifdef GENBOS
             //  G4AutoLock lock(&aMutex);
-            genbos_rand_(&i);
+            genbos_rand(&i);
 #endif // GENBOS
 
 
@@ -400,7 +417,7 @@ namespace Cosmic {
             G4int target;
             target_type[threadID] = 1;
             target = target_type[threadID];
-            genbos_targ_(&target); // обязательно нужно задать мишень свободный водород
+            genbos_targ(&target); // обязательно нужно задать мишень свободный водород
 
 #endif // GENBOS
         }
@@ -409,8 +426,8 @@ namespace Cosmic {
 #ifdef GENBOS
 
 
-        genbos_reactions_(&nreac, ireac);
-        genbos_start_(&FileNum[threadID]);
+        genbos_reactions(&nreac, ireac);
+        genbos_start(&FileNum[threadID]);
 #endif // GENBOS
 
         //   }
@@ -420,5 +437,6 @@ namespace Cosmic {
     //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
     // #endif //GENBOSCLASSON
+
 
 } // namespace Cosmic

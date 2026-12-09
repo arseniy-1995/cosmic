@@ -105,6 +105,9 @@ namespace Cosmic {
         gunMessenger = new PrimaryGeneratorMessenger(this); // Вызов конструктора для класса пользовательского ввода
 
 
+        electron_initial_4vec = new G4LorentzVector();
+        electron_final_4vec = new G4LorentzVector();
+
         fRandomDirection = true;
         fRandomDirection_cosmic = true;
 
@@ -325,7 +328,49 @@ namespace Cosmic {
 
             // genbos_start_(&FileNum);
 
+            G4double kinetic_energy = Ebeam0 * MeV;
+            G4double Pe_initial = sqrt(kinetic_energy * (kinetic_energy + 2. * Me * MeV)); // модуль импульс электрона
+
+            G4ThreeVector Electron_3vec_initial(0., 0., 1.);
+            G4ThreeVector initial_momentum_direction = G4ThreeVector(-sin(alpha0_GEM), 0.0, cos(alpha0_GEM));
+            Electron_3vec_initial = initial_momentum_direction;
+            Electron_3vec_initial.setMag(Pe_initial);
+
+            // electron_initial_4vec->setVectM(Electron_3vec_initial, Me * MeV);
+            // electron_final_4vec->setVectM(Electron_3vec_initial, Me * MeV);
+            electron_initial_4vec->setVect(Electron_3vec_initial);
+            electron_initial_4vec->setE(kinetic_energy + Me * MeV);
+
+            electron_final_4vec->setVect(Electron_3vec_initial);
+            electron_final_4vec->setE(kinetic_energy + Me * MeV);
+
+            electron_final_4vec->setVect(G4ThreeVector(0., 0., 0.));
+            electron_final_4vec->setE(0.);
+
+            //  electron_initial_4vec = new G4LorentzVector(Electron_3vec_initial, kinetic_energy + Me * MeV);
+            //  electron_final_4vec = new G4LorentzVector(Electron_3vec_initial, kinetic_energy + Me * MeV);
+
+            G4double kinetic_energy_initial = electron_initial_4vec->getT() - electron_initial_4vec->mag();
+            G4double kinetic_energy_final = electron_final_4vec->getT() - electron_final_4vec->mag();
+
+            // G4cerr << "initial " << kinetic_energy_initial <<" " <<1000.*(electron_initial_4vec->getV().theta()) <<"
+            // " << electron_initial_4vec->getV().phi() << G4endl; G4cerr << "final " << kinetic_energy_final  << " "
+            // <<1000.*(electron_final_4vec->getV().theta()) <<" " << electron_final_4vec->getV().phi() << G4endl;
+            // G4cerr << "Egamma " << Egamma << G4endl;
+            // G4cerr << G4endl;
+
             GenerateGenbos(anEvent);
+
+            kinetic_energy_initial = electron_initial_4vec->getT() - electron_initial_4vec->mag();
+            kinetic_energy_final = electron_final_4vec->getT() - electron_final_4vec->mag();
+
+            // G4cerr << "initial " << kinetic_energy_initial <<" " <<1000.*(electron_initial_4vec->getV().theta()) <<"
+            // " << electron_initial_4vec->getV().phi() << G4endl; G4cerr << "final " << kinetic_energy_final  << " "
+            // <<1000.*(electron_final_4vec->getV().theta()) <<" " << electron_final_4vec->getV().phi() << G4endl;
+            //  G4cerr << "Egamma " << Egamma << G4endl;
+            //  G4cerr << G4endl;
+            // G4cerr << G4endl;
+
             // delete fGenbosClass;
             //   genbos_stop_();
             //  lock.lock();
@@ -2630,7 +2675,7 @@ namespace Cosmic {
     void PrimaryGeneratorAction::GenerateGenbos(G4Event *event) {
 
 
-        fGenbosClass[threadID]->GenbosGenerator(event);
+        fGenbosClass[threadID]->GenbosGenerator(event, *electron_initial_4vec, *electron_final_4vec);
 
         Egamma = fGenbosClass[threadID]->GetEgamma();
         xx_cell = fGenbosClass[threadID]->GetXXCell();

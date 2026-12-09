@@ -162,8 +162,8 @@ namespace Cosmic {
 // #define isGenPNpair
     // #define isGenPPpair
 
-    // #define isGenElectronGEM
-    //   #define isGenGENBOS
+    //  #define isGenElectronGEM
+    //  #define isGenGENBOS
 
 #define isGenGENBOS_plus_ElectronGEM
 

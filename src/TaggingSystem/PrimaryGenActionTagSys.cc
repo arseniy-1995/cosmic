@@ -254,7 +254,7 @@ namespace Cosmic
         Electron_3vec_initial.setMag(Pe_initial);
         // Electron_4vec_initial.setVect(Pe_vec_initial);
         // Electron_4vec_initial.setE(Eelectron_initial + Me); // полная энергия
-        Electron_4vec_initial.setVectMag(Electron_3vec_initial, Me * MeV);
+        Electron_4vec_initial.setVectM(Electron_3vec_initial, Me * MeV);
 
         // фотон тормозного излучения
         Pgamma_br = energy_Br;
@@ -264,9 +264,9 @@ namespace Cosmic
         PhotonBr_3vec = dir_BR;
         PhotonBr_3vec.setMag(Pgamma_br);
         // PhotonBr_3vec = G4ThreeVector(0.,0.,0.); // зануление
-        PhotonBr_4vec.setVectMag(PhotonBr_3vec, 0.);
+        PhotonBr_4vec.setVectM(PhotonBr_3vec, 0.);
 
-        // PhotonBr_4vec.setVectMag(G4ThreeVector(0.,0.,0.),0.); // зануление
+        // PhotonBr_4vec.setVectM(G4ThreeVector(0.,0.,0.),0.); // зануление
 
         // поворачиваем угол фотона по ходу движения начального электрона
 
@@ -315,7 +315,7 @@ namespace Cosmic
 
         // PhotonBr_4vec.setVect(Pe_vec_initial);
         // PhotonBr_4vec.setE(Eelectron_initial + Me); // полная энергия
-        // PhotonBr_4vec.setVectMag(PhotonBr_3vec, 0.0);
+        // PhotonBr_4vec.setVectM(PhotonBr_3vec, 0.0);
 
         // поворачиваем угол фотона по ходу движения начального электрона
 
@@ -461,7 +461,7 @@ namespace Cosmic
             rot_vec.rotateY(-alpha0_GEM);
             //  rot_vec.rotateY(-5 * degree);
             auto PhotonBr_4vec_from_Ebeam = G4LorentzVector();
-            PhotonBr_4vec_from_Ebeam.setVectMag(PhotonBr_3vec, 0.);
+            PhotonBr_4vec_from_Ebeam.setVectM(PhotonBr_3vec, 0.);
             PhotonBr_4vec_from_Ebeam.rotateUz(rot_vec.unit());
             fParticleGun_add->SetParticleMomentumDirection((PhotonBr_4vec_from_Ebeam.getV()).unit());
             //  fParticleGun_add->SetParticleMomentumDirection(rot_vec);
