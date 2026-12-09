@@ -52,7 +52,7 @@
 
 #ifdef GENBOS
 
-#include "Genbos.hh"
+// #include "../GENBOS/include/GenbosExtern.hh"
 
 #endif
 
@@ -178,6 +178,9 @@ namespace Cosmic
         // GenbosClass *fGenbosClass[20] = {nullptr};
         GenbosClass **fGenbosClass = {nullptr};
 
+        //  std::vector<GenbosClass> fGenbossClass = std::vector<GenbosClass> (20);
+
+        G4bool fin_cell_one = true;
 
     private:
         G4ParticleGun *fParticleGun = nullptr; // G4 particle gun

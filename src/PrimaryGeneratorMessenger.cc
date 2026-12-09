@@ -160,47 +160,49 @@ namespace Cosmic {
 
 #ifdef GENBOS
 
-        G4int thredID = 0;
+        // G4int thredID = 0;
+        G4int threadID = G4Threading::G4GetThreadId();
 
         if (command == GenbosBoolCmd) {
             fGeneratorAction->SetGenbosBool(GenbosBoolCmd->GetNewIntValue(newValue));
+            fGeneratorAction->fGenbosClass[threadID]->SetGenbosBool(GenbosBoolCmd->GetNewIntValue(newValue));
         }
         if (command == RndmCmd) {
-            fGeneratorAction->fGenbosClass[thredID]->SetRndmFlag(newValue);
-            fGeneratorAction->fGenbosClass[thredID]->DoRandomize();
+            fGeneratorAction->fGenbosClass[threadID]->SetRndmFlag(newValue);
+            fGeneratorAction->fGenbosClass[threadID]->DoRandomize();
         }
         if (command == CountCmd)
         {
-            fGeneratorAction->fGenbosClass[thredID]->SetCountFlag(newValue);
+            fGeneratorAction->fGenbosClass[threadID]->SetCountFlag(newValue);
         }
         if (command == CStepCmd)
         {
-            fGeneratorAction->fGenbosClass[thredID]->SetCStep(CStepCmd->GetNewIntValue(newValue));
+            fGeneratorAction->fGenbosClass[threadID]->SetCStep(CStepCmd->GetNewIntValue(newValue));
         }
         if (command == ModeCmd)
         {
-            fGeneratorAction->fGenbosClass[thredID]->SetMode(ModeCmd->GetNewIntValue(newValue));
+            fGeneratorAction->fGenbosClass[threadID]->SetMode(ModeCmd->GetNewIntValue(newValue));
         }
         if (command == TargetTypeCmd)
         {
-            fGeneratorAction->fGenbosClass[thredID]->SetTargetType(TargetTypeCmd->GetNewIntValue(newValue));
+            fGeneratorAction->fGenbosClass[threadID]->SetTargetType(TargetTypeCmd->GetNewIntValue(newValue));
         }
         if (command == BeamSpectrumCmd)
         {
-            fGeneratorAction->fGenbosClass[thredID]->SetBeamSpectrum(BeamSpectrumCmd->GetNewIntValue(newValue));
+            fGeneratorAction->fGenbosClass[threadID]->SetBeamSpectrum(BeamSpectrumCmd->GetNewIntValue(newValue));
         }
         if (command == VertexCmd)
         {
-            fGeneratorAction->fGenbosClass[thredID]->SetVertexFlag(newValue);
+            fGeneratorAction->fGenbosClass[threadID]->SetVertexFlag(newValue);
         }
         if (command == EntryCmd) { fGeneratorAction->SetFileNum(EntryCmd->GetNewIntValue(newValue)); }
         if (command == EgminCmd)
         {
-            fGeneratorAction->fGenbosClass[thredID]->SetEgMin(EgminCmd->GetNewDoubleValue(newValue));
+            fGeneratorAction->fGenbosClass[threadID]->SetEgMin(EgminCmd->GetNewDoubleValue(newValue));
         }
         if (command == EgmaxCmd)
         {
-            fGeneratorAction->fGenbosClass[thredID]->SetEgMax(EgmaxCmd->GetNewDoubleValue(newValue));
+            fGeneratorAction->fGenbosClass[threadID]->SetEgMax(EgmaxCmd->GetNewDoubleValue(newValue));
         }
 
 #endif

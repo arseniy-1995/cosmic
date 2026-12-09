@@ -41,7 +41,7 @@
 
 #ifdef GENBOS
 
-#include "Genbos.hh"
+//#include "../GENBOS/include/GenbosExtern.hh"
 #include "G4AutoLock.hh"
 
 #endif

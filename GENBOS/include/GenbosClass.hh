@@ -8,6 +8,7 @@
 // #include "../GENBOS/include/GenbosClass.hh"
 #include <G4Event.hh>
 #include <G4ParticleGun.hh>
+#include "../GENBOS/include/GenbosExtern.hh"
 
 
 #include "G4SystemOfUnits.hh"
@@ -15,46 +16,23 @@
 
 #include "Constants.hh"
 
+#include <iostream>
+#include <vector>
+
 namespace
 {
     G4Mutex aMutex = G4MUTEX_INITIALIZER;
 }
 
 
-extern "C" {
 
-void genbos_reactions_(int *nreac, int *ireac);
-//	nreac -- number of considered reactions
-//	ireac[nreac] -- list of considered reactions
-
-void genbos_targ_(int *tg);
-//	tg -- target nucleus:  0-neutron 1-proton 2-deuteron
-
-void genbos_beam_(int *be, float *eg, float *ew);
-//	be -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
-//	eg -- Egamma mean
-//	ew -- Egamma width/2
-//  -->  egmin = eg - ew  ;   egmax = eg + ew
-
-
-void genbos_start_(int *RN);
-
-void genbos_stop_();
-
-void genbos_event_(float *efot, int *nreac, int *np, int *id, float *px, float *py, float *pz);
-//	efot - photon energy, GeV
-//	nreac - reaction index
-//	np - number of generated particles
-//	id[np] - list of particle's indexes
-//	px[np],py[np],pz[np] - lists of momentum components
-
-void genbos_rand_(int *ix);
-//	ix -- random seed
-}
 
 // #define GENBOSCLASSON
 
 namespace Cosmic {
+
+    constexpr G4int MAX_THRED_ID = 20;
+
 
     class ClassGeneratorActionTaggSys;
 
@@ -252,25 +230,33 @@ namespace Cosmic {
             G4AutoLock lock(&aMutex);
             return fnp[threadID];
         }
+        // std::vector<G4int> GetId()
         G4int *GetId()
         {
             G4AutoLock lock(&aMutex);
-            return fid[threadID];
+            return fid[threadID].data();
+            // return fid[threadID];
         }
+        // std::vector<G4float> GetPx()
         G4float *GetPx()
         {
             G4AutoLock lock(&aMutex);
-            return fpx[threadID];
+            return fpx[threadID].data();
+            // return fpx[threadID];
         }
+        // std::vector<G4float> GetPy()
         G4float *GetPy()
         {
             G4AutoLock lock(&aMutex);
-            return fpy[threadID];
+            return fpy[threadID].data();
+            //  return fpy[threadID];
         }
+        // std::vector<G4float> GetPz()
         G4float *GetPz()
         {
             G4AutoLock lock(&aMutex);
-            return fpz[threadID];
+            return fpz[threadID].data();
+            // return fpz[threadID];
         }
 
         G4int GetIx()
@@ -301,16 +287,21 @@ namespace Cosmic {
 
         // for genbos_reactions_(int* nreac, int *ireac)
         // G4int fnreac; //	nreac -- number of considered reactions
-        G4int *fireac[20]; //	ireac[nreac] -- list of considered reactions
+        // G4int *fireac[MAX_THRED_ID]; //	ireac[nreac] -- list of considered reactions
+        std::vector<G4int> fireac = std::vector<G4int>(MAX_THRED_ID, 0);
 
         // for genbos_targ_(int* tg)
-        G4int ftg[20]; //	tg -- target nucleus:  0-neutron 1-proton 2-deuteron
+        // G4int ftg[MAX_THRED_ID]; //	tg -- target nucleus:  0-neutron 1-proton 2-deuteron
+        std::vector<G4int> ftg = std::vector<G4int>(MAX_THRED_ID, 2);
 
         // for genbos_beam_(int* be, float* eg, float* ew)
-        G4int fbe[20]; //	be -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
-        G4float feg[20]; //	eg -- Egamma mean //     -->  emin = eg - ew
-        G4float few[20]; //	emax = eg + ew //	ew -- Egamma width/2
+        //  G4int fbe[MAX_THRED_ID]; //	be -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
+        // G4float feg[MAX_THRED_ID]; //	eg -- Egamma mean //     -->  emin = eg - ew
+        // G4float few[MAX_THRED_ID]; //	emax = eg + ew //	ew -- Egamma width/2
 
+        std::vector<G4int> fbe = std::vector<G4int>(MAX_THRED_ID, 2);
+        std::vector<G4float> feg = std::vector<G4float>(MAX_THRED_ID, 0.450);
+        std::vector<G4float> few = std::vector<G4float>(MAX_THRED_ID, 0.349);
 
         // genbos_start_(int *RN)
         G4int fRN;
@@ -325,16 +316,22 @@ namespace Cosmic {
         G4String rndmFlag;
         G4String vertexFlag;
         G4int Mode;
-        G4int FileNum[20];
+        //  G4int FileNum[MAX_THRED_ID];
+        std::vector<G4int> FileNum = std::vector<G4int>(MAX_THRED_ID, 0); // 0-neutron 1-proton 2-deuteron
         G4float Egamma;
         G4float EgMin;
         G4float EgMax;
-        G4int target_type[20] = {2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-                                 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}; // 0-neutron 1-proton 2-deuteron
-        G4int beam_spectrum[20] = {2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-                                   2, 2, 2, 2, 2, 2, 2, 2, 2, 2}; // 0-gaussian, 2-bremsstrahlung, 3-uniform
+        // G4int target_type[MAX_THRED_ID] = {2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+        //                          2, 2, 2, 2, 2, 2, 2, 2, 2, 2}; // 0-neutron 1-proton 2-deuteron
+        // G4int beam_spectrum[MAX_THRED_ID] = {2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+        //                            2, 2, 2, 2, 2, 2, 2, 2, 2, 2}; // 0-gaussian, 2-bremsstrahlung, 3-uniform
 
-        G4String part_name[20][64];
+        std::vector<G4int> target_type = std::vector<G4int>(MAX_THRED_ID, 2); // 0-neutron 1-proton 2-deuteron
+        std::vector<G4int> beam_spectrum =
+            std::vector<G4int>(MAX_THRED_ID, 2); // 0-gaussian, 2-bremsstrahlung, 3-uniform
+
+
+        G4String part_name[MAX_THRED_ID][64];
 
         G4double xx_cell = 0.;
         G4double yy_cell = 0.;
@@ -344,25 +341,43 @@ namespace Cosmic {
 
         // for genbos_event_(float* efot, int* nreac, int* np, int *id, float *px, float* py, float* pz)
 
-        G4float fefot[20]; //	efot - photon energy, GeV
-        G4int fnreac[20]; //	nreac - reaction index
-        G4float vx[20];
-        G4float vy[20];
-        G4float vz[20];
-        G4int fnp[20]; //	np - number of generated particles
+        //   G4float fefot[MAX_THRED_ID]; //	efot - photon energy, GeV
+        // G4int fnreac[MAX_THRED_ID]; //	nreac - reaction index
+        // G4float vx[MAX_THRED_ID];
+        // G4float vy[MAX_THRED_ID];
+        // G4float vz[MAX_THRED_ID];
+        // G4int fnp[MAX_THRED_ID]; //	np - number of generated particles
+
+        std::vector<G4float> fefot = std::vector<G4float>(MAX_THRED_ID, 0);
+        std::vector<G4int> fnreac = std::vector<G4int>(MAX_THRED_ID, 0);
+        std::vector<G4float> vx = std::vector<G4float>(MAX_THRED_ID, 0);
+        std::vector<G4float> vy = std::vector<G4float>(MAX_THRED_ID, 0);
+        std::vector<G4float> vz = std::vector<G4float>(MAX_THRED_ID, 0);
+        std::vector<G4int> fnp = std::vector<G4int>(MAX_THRED_ID, 0);
+
         // G4int *fid = new G4int[11]; //	id[np] - list of particle's indexes
         // G4float *fpx = new G4float[11]; //	px[np],py[np],pz[np] - lists of momentum components
         // G4float *fpy = new G4float[11];
         // G4float *fpz = new G4float[11];
 
-        G4int **fid; //	id[np] - list of particle's indexes
-        G4float **fpx; //	px[np],py[np],pz[np] - lists of momentum components
-        G4float **fpy;
-        G4float **fpz;
+        // G4int **fid; //	id[np] - list of particle's indexes
+        //  G4float **fpx; //	px[np],py[np],pz[np] - lists of momentum components
+        //  G4float **fpy;
+        //  G4float **fpz;
+
+        std::vector<std::vector<G4int>> fid = std::vector<std::vector<G4int>>(MAX_THRED_ID, std::vector<G4int>(11, 0));
+        std::vector<std::vector<G4float>> fpx =
+            std::vector<std::vector<G4float>>(MAX_THRED_ID, std::vector<G4float>(11, 0));
+        std::vector<std::vector<G4float>> fpy =
+            std::vector<std::vector<G4float>>(MAX_THRED_ID, std::vector<G4float>(11, 0));
+        std::vector<std::vector<G4float>> fpz =
+            std::vector<std::vector<G4float>>(MAX_THRED_ID, std::vector<G4float>(11, 0));
+
 
         // for genbos_rand_(int *ix)
 
-        G4int fix[20]; //	ix -- random seed
+        //  G4int fix[MAX_THRED_ID]; //	ix -- random seed
+        std::vector<G4int> fix = std::vector<G4int>(MAX_THRED_ID, 0);
     };
 // #endif // GENBOSCLASSON
 

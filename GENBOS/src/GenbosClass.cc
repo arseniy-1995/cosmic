@@ -46,6 +46,8 @@ namespace Cosmic {
         EgMin(101 * MeV), EgMax(799 * MeV)
     {
 
+        rndmFlag = "on";
+
         threadID = *RN;
 
         beam_spectrum[threadID] = 2, // -- photon beam spectrum: 0-gaussian, 2-bremsstrahlung, 3-uniform
@@ -56,18 +58,18 @@ namespace Cosmic {
         G4int nofParticles = 1;
         fParticleGun = new G4ParticleGun(nofParticles);
 
-        fid = new G4int *[20];
-        fpx = new G4float *[20];
-        fpy = new G4float *[20];
-        fpz = new G4float *[20];
-
-        for (G4int i = 0; i < 20; i++)
-        {
-            fid[i] = new G4int[11];
-            fpx[i] = new G4float[11];
-            fpy[i] = new G4float[11];
-            fpz[i] = new G4float[11];
-        }
+        // fid = new G4int *[MAX_THRED_ID];
+        // fpx = new G4float *[MAX_THRED_ID];
+        // fpy = new G4float *[MAX_THRED_ID];
+        // fpz = new G4float *[MAX_THRED_ID];
+        //
+        // for (G4int i = 0; i < MAX_THRED_ID; i++)
+        // {
+        //     fid[i] = new G4int[11];
+        //     fpx[i] = new G4float[11];
+        //     fpy[i] = new G4float[11];
+        //     fpz[i] = new G4float[11];
+        // }
 
         // genbos_start_(RN);
         // fRN = *RN;
@@ -87,8 +89,12 @@ namespace Cosmic {
             // lock.lock();
 #ifdef GENBOS
             // lock.lock();
+
+            // DoRandomize();
+
             genbos_start_(&FileNum[threadID]);
             // genbos_start_(0);
+
 
             // SetMode(34);
 #endif // GENBOS
@@ -109,6 +115,8 @@ namespace Cosmic {
             // lock.unlock();
             PrepareNames();
 
+            DoRandomize();
+
             // fGenbosClass = new GenbosClass(&FileNum);
 
             // G4Threading::G4GetThreadId();
@@ -119,16 +127,19 @@ namespace Cosmic {
 
     GenbosClass::~GenbosClass() {
 
-        delete fid;
-        delete fpx;
-        delete fpy;
-        delete fpz;
+        // delete fid;
+        // delete fpx;
+        // delete fpy;
+        //  delete fpz;
+
         genbos_stop_();
 
     }
 
     void GenbosClass::GenbosGenerator(G4Event *event)
     {
+
+        //  DoRandomize();
 
         //  fGenbosClass = new GenbosClass(&FileNum);
 
@@ -154,8 +165,10 @@ namespace Cosmic {
             // }
 
             G4AutoLock lock(&aMutex);
-            genbos_event_(&fefot[threadID], &fnreac[threadID], &fnp[threadID], fid[threadID], fpx[threadID],
-                          fpy[threadID], fpz[threadID]);
+            genbos_event_(&fefot[threadID], &fnreac[threadID], &fnp[threadID], fid[threadID].data(),
+                          fpx[threadID].data(), fpy[threadID].data(), fpz[threadID].data());
+            // genbos_event_(&fefot[threadID], &fnreac[threadID], &fnp[threadID], fid[threadID], fpx[threadID],
+            //             fpy[threadID], fpz[threadID]);
 #endif // GENBOS
 
 
@@ -287,7 +300,7 @@ namespace Cosmic {
             G4cout << "\n/\\/\\/\\ Randomizied !  prand = " << prand << " /\\/\\/\\" << G4endl;
             ;
 #ifdef GENBOS
-            G4AutoLock lock(&aMutex);
+            //  G4AutoLock lock(&aMutex);
             genbos_rand_(&i);
 #endif // GENBOS
 

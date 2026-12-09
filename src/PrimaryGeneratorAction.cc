@@ -50,7 +50,7 @@
 #include "G4ThreeVector.hh"
 
 
-#include "../GENBOS/include//GenbosClass.hh"
+#include "../GENBOS/include/GenbosClass.hh"
 #include "EcoMug/EcoMug.h"
 #include "TaggingSystem/PrimaryGenActionTagSys.hh"
 
@@ -258,6 +258,8 @@ namespace Cosmic {
 #ifdef isGENforTAGG
         // генерация перед магнитом D1
 
+        fin_cell_one = true;
+
         G4double kinetic_energy = 800 * MeV;
         G4ThreeVector initial_pos = G4ThreeVector(2.6 * cm + G4RandGauss::shoot(0., Xsigma_beam),
                                                   G4RandGauss::shoot(0., Ysigma_beam), -80. * cm);
@@ -419,7 +421,10 @@ namespace Cosmic {
             // GenerateDeuteronPi0(anEvent);
            // GenerateGamma(anEvent);
            //  GenerateGenbos(anEvent);
-        } else if (GenbosBool == 1) {
+        }
+
+        if (GenbosBool == 1)
+        {
             // genbos_start_(&FileNum);
 
             G4AutoLock lock(&aMutex);

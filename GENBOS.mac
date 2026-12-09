@@ -11,7 +11,8 @@
 
 
 /run/initialize
-#/gun/GenbosBool 1
+
+/gun/GenbosBool 1
 /gun/random on
 /gun/count on
 /gun/CStep 10000

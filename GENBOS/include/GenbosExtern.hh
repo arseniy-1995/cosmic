@@ -4,10 +4,9 @@
 
 
 
-#ifndef CosmicGenbos_h
-#define CosmicGenbos_h 1
+#ifndef CosmicGenbosExtern_h
+#define CosmicGenbosExtern_h 1
 
-/*
 
 extern"C" {
 
@@ -45,6 +44,5 @@ void genbos_rand_(int *ix);
 
 }
 
-*/
 
-#endif //CosmicGenbos_h
+#endif // CosmicGenbosExtern_h

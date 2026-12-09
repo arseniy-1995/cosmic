@@ -204,6 +204,14 @@ namespace Cosmic
         // if (particleName == "e-" && volName == "Cell_in" && (!preVolume || volName != "Cell_in" ||  volName ==
         // "Cell_in"))
         //   if (volName == "Cell_in" && G4UniformRand() > 0.5)
+
+        // fin_cell_one = true;
+
+        // if (volName != "Cell_in")
+        // {
+        //     fin_cell_one = true;
+        // }
+
         if (volName == "Cell_in")
         {
 
@@ -244,8 +252,11 @@ namespace Cosmic
 
             // G4cerr << "in cell " << zz_cell / cm <<  " " << postStepPoint->GetPosition().getZ() / cm << G4endl;
 
-            if (true and (fabs(postStepPoint->GetPosition().getZ() - zz_cell) < 0.06 * mm))
+            if (true and (fabs(postStepPoint->GetPosition().getZ() - zz_cell) < 0.1 * mm) and fPrimary->fin_cell_one)
+            // while (true and (fabs(postStepPoint->GetPosition().getZ() - zz_cell) < 0.1 * mm))
             {
+
+                fPrimary->fin_cell_one = false;
 
                 Double_t Egamma = 0.;
 
@@ -333,7 +344,7 @@ namespace Cosmic
                         // Обязательно указываем ID родительского трека и разрешаем трекинг
                         newTrack->SetParentID(parentTrack->GetTrackID());
                         newTrack->SetTrackStatus(fAlive);
-                        // newTrack->SetCreatorProcess(nullptr); // или укажите ваш процесс
+                        newTrack->SetCreatorProcess(nullptr); // или укажите ваш процесс
 
                         // 5. Добавляем трек в список вторичных частиц текущего шага
                         //  steppingManager->GetfSecondary()->push_back(newTrack);

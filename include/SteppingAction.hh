@@ -136,6 +136,7 @@ namespace Cosmic
         // initial theta of the photon
         G4double fInitTheta = -1.;
 
+        G4bool fin_cell_one = true;
 
         DetectorConstruction *fDetector = nullptr;
         EventAction *fEventAction = nullptr;

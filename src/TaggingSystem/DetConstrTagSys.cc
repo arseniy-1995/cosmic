@@ -554,7 +554,7 @@ namespace Cosmic
         G4double Zvac_tube13_vepp3 = 0.1 * m;
 
         G4double Zvac_tube2_vepp3 = 0.378 * m;
-        G4double Zvac_tube22_vepp3 = 0.065 * m;
+        G4double Zvac_tube22_vepp3 = 0.063 * m;
         G4double Zvac_tube23_vepp3 = 0.1 * m;
 
         G4double deltaZvac_tube_vepp3 = 25.0 * cm;
@@ -709,7 +709,7 @@ namespace Cosmic
         new G4PVPlacement(0,
                           G4ThreeVector(0.8 * cm + 1.82 * cm, 0.,
                                         Zvac_tube23_vepp3 / 2 + Zvac_tube2_vepp3 + Zvac_tube22_vepp3 +
-                                            deltaZvac_tube_vepp3 + 14.7 * cm + 41.0 * cm + 1.6 * cm + 14.8 * cm),
+                                            deltaZvac_tube_vepp3 + 14.7 * cm + 41.0 * cm + 1.6 * cm + 15.2 * cm),
                           vac_tube23_out_vepp3_log, "vac_tube23_vepp3_out", fWorldLV, false, -1, fCheckOverlaps);
 
         ///
@@ -1539,7 +1539,7 @@ namespace Cosmic
         G4LogicalVolume *Volume_log = nullptr;
         G4PVPlacement *Volume_phys = nullptr;
 
-        G4double d3_zpos = 134. * cm, d3_dz = 14.5 * cm;
+        G4double d3_zpos = 134. * cm, d3_dz = 15.0 * cm; // 14.5 * cm;
         G4double dx = 38.0 * cm, dy = 44.0 * cm;
         G4double dx1 = 12.0 * cm, dy1 = 2.2 * cm; // зазор
 
