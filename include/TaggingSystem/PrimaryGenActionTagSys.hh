@@ -24,6 +24,7 @@
 
 #include <iostream>
 
+#include "ConstantsTaggSys.hh"
 #include "PrimaryGeneratorAction.hh"
 // #include <TString.h>
 
@@ -120,6 +121,8 @@ namespace Cosmic
         {
             event_br = new BetheHeitlerGenerator();
 
+            alpha_GEM = alpha0_GEM;
+
             G4int nofParticles = 1;
             fParticleGun = new G4ParticleGun(nofParticles);
             fParticleGun_add = new G4ParticleGun(nofParticles);
@@ -149,6 +152,9 @@ namespace Cosmic
 
         G4ThreeVector Getdir_BR() { return dir_BR; }
         G4double GetPgamma_br() { return Pgamma_br; }
+
+        G4double alpha_GEM;
+        G4double theta_GEM;
 
     private:
         G4double virtual_photon_distrib(G4double);

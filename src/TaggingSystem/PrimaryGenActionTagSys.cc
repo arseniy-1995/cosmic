@@ -69,8 +69,8 @@ namespace Cosmic
         initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
 
 
-        G4double alpha_GEM = alpha0_GEM;
-        G4double theta_GEM = 0.0;
+        // alpha_GEM = alpha0_GEM;
+        theta_GEM = 0.0;
 
 
         //
@@ -161,7 +161,7 @@ namespace Cosmic
         // dir_BR = G4ThreeVector(sin(theta_BR)*cos(phi_BR), sin(theta_BR)*sin(phi_BR), cos(alpha_GEM));
 
         // для генерации за магнитом D2
-        alpha_GEM = alpha0_GEM;
+        // alpha_GEM = alpha0_GEM;
         // theta_GEM = asin(((Ebeam0*MeV /kinetic_energy))*(sin(alpha0_GEM)+sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
 
         initial_momentum_direction = G4ThreeVector(-sin(alpha_GEM), 0.0, cos(alpha_GEM));
@@ -231,7 +231,7 @@ namespace Cosmic
 
         // initial_pos = G4ThreeVector(0. + 5.0 * mm, 0.,0.);
 
-        alpha_GEM = alpha0_GEM;
+        // alpha_GEM = alpha0_GEM;
         initial_momentum_direction = G4ThreeVector(-sin(alpha_GEM), 0.0, cos(alpha_GEM));
         //  initial_momentum_direction = G4ThreeVector(0.0, 0.0, 1.0);
 
@@ -413,7 +413,7 @@ namespace Cosmic
             //   G4double sigma_alpha_GEM = ((Me * MeV) / kinetic_energy) * rad;
             //  if (kinetic_energy == Ebeam0 * MeV) sigma_alpha_GEM = 0.;
             //  alpha_GEM = G4RandGauss::shoot(alpha0_GEM,  sigma_alpha_GEM);
-            alpha_GEM = alpha0_GEM;
+            // alpha_GEM = alpha0_GEM;
             theta_GEM =
                 asin(((Ebeam0 * MeV / kinetic_energy)) * (sin(alpha0_GEM) + sin(theta0_GEM)) - sin(alpha_GEM)) * rad;
 

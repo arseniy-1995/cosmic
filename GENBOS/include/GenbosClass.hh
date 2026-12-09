@@ -304,6 +304,7 @@ namespace Cosmic {
         G4int GenbosBool;
 
         G4LorentzVector particle_genbos_4vec;
+        G4LorentzVector deuteron_initial_4vec;
 
         G4ParticleGun *fParticleGun = nullptr; // G4 particle gun
 

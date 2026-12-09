@@ -237,6 +237,7 @@ namespace Cosmic
         G4double Egamma;
 
         G4LorentzVector *electron_initial_4vec;
+        G4LorentzVector *deuteron_initial_4vec;
         G4LorentzVector *electron_final_4vec;
 
         G4int cstep;

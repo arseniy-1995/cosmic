@@ -58,6 +58,10 @@ namespace Cosmic {
         G4int nofParticles = 1;
         fParticleGun = new G4ParticleGun(nofParticles);
 
+        G4double kinetic_energy_deuteron = 0.;
+        deuteron_initial_4vec.setVect(G4ThreeVector(0., 0., 0.));
+        deuteron_initial_4vec.setE(kinetic_energy_deuteron + Md * MeV);
+
         // particle_genbos_4vec = new G4LorentzVector();
 
         // fid = new G4int *[MAX_THRED_ID];
@@ -225,7 +229,12 @@ namespace Cosmic {
 
         // G4cout<<"**** Eg="<<Egamma<<"  np="<<np<<G4endl;
 
-        // electron_final_4vec = electron_initial_4vec;
+
+        electron_initial_4vec += deuteron_initial_4vec;
+
+        electron_final_4vec = electron_initial_4vec;
+
+        // electron_final_4vec = electron_initial_4vec + deuteron_initial_4vec;
 
         for (int i = 0; i < fnp[threadID]; i++)
         {
@@ -249,6 +258,10 @@ namespace Cosmic {
 
             particle_genbos_4vec.setVect(Momentum);
             particle_genbos_4vec.setE(kinetic_energy + mass);
+
+            // particle_genbos_4vec.setVect(G4ThreeVector(0., 0., 0.));
+            // particle_genbos_4vec.setE(0.);
+
 
             // electron_final_4vec->operator-=particle_genbos_4vec;
             // electron_final_4vec->operator-=(particle_genbos_4vec->);

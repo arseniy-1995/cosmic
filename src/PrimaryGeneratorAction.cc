@@ -106,6 +106,7 @@ namespace Cosmic {
 
 
         electron_initial_4vec = new G4LorentzVector();
+        deuteron_initial_4vec = new G4LorentzVector();
         electron_final_4vec = new G4LorentzVector();
 
         fRandomDirection = true;
@@ -328,8 +329,9 @@ namespace Cosmic {
 
             // genbos_start_(&FileNum);
 
-            G4double kinetic_energy = Ebeam0 * MeV;
-            G4double Pe_initial = sqrt(kinetic_energy * (kinetic_energy + 2. * Me * MeV)); // модуль импульс электрона
+            G4double kinetic_energy_electron = Ebeam0 * MeV;
+            G4double Pe_initial =
+                sqrt(kinetic_energy_electron * (kinetic_energy_electron + 2. * Me * MeV)); // модуль импульс электрона
 
             G4ThreeVector Electron_3vec_initial(0., 0., 1.);
             G4ThreeVector initial_momentum_direction = G4ThreeVector(-sin(alpha0_GEM), 0.0, cos(alpha0_GEM));
@@ -339,13 +341,20 @@ namespace Cosmic {
             // electron_initial_4vec->setVectM(Electron_3vec_initial, Me * MeV);
             // electron_final_4vec->setVectM(Electron_3vec_initial, Me * MeV);
             electron_initial_4vec->setVect(Electron_3vec_initial);
-            electron_initial_4vec->setE(kinetic_energy + Me * MeV);
+            electron_initial_4vec->setE(kinetic_energy_electron + Me * MeV);
 
-            electron_final_4vec->setVect(Electron_3vec_initial);
-            electron_final_4vec->setE(kinetic_energy + Me * MeV);
+            G4double kinetic_energy_deuteron = 0;
+            deuteron_initial_4vec->setVect(G4ThreeVector(0., 0., 0.));
+            deuteron_initial_4vec->setE(kinetic_energy_deuteron + Md * MeV);
 
             electron_final_4vec->setVect(G4ThreeVector(0., 0., 0.));
             electron_final_4vec->setE(0.);
+
+            electron_final_4vec->setVect(Electron_3vec_initial);
+            electron_final_4vec->setE(kinetic_energy_electron + Me * MeV);
+
+            //  electron_final_4vec->operator+=(*deuteron_initial_4vec);
+
 
             //  electron_initial_4vec = new G4LorentzVector(Electron_3vec_initial, kinetic_energy + Me * MeV);
             //  electron_final_4vec = new G4LorentzVector(Electron_3vec_initial, kinetic_energy + Me * MeV);
@@ -353,8 +362,12 @@ namespace Cosmic {
             G4double kinetic_energy_initial = electron_initial_4vec->getT() - electron_initial_4vec->mag();
             G4double kinetic_energy_final = electron_final_4vec->getT() - electron_final_4vec->mag();
 
-            // G4cerr << "initial " << kinetic_energy_initial <<" " <<1000.*(electron_initial_4vec->getV().theta()) <<"
-            // " << electron_initial_4vec->getV().phi() << G4endl; G4cerr << "final " << kinetic_energy_final  << " "
+            kinetic_energy_initial = electron_initial_4vec->getT();
+            kinetic_energy_final = electron_final_4vec->getT();
+
+            // G4cerr << "initial " << kinetic_energy_initial <<" " <<1000.*(electron_initial_4vec->getV().theta())
+            // <<" " << electron_initial_4vec->getV().phi() << G4endl;
+            // G4cerr << "final " << kinetic_energy_final  << " "
             // <<1000.*(electron_final_4vec->getV().theta()) <<" " << electron_final_4vec->getV().phi() << G4endl;
             // G4cerr << "Egamma " << Egamma << G4endl;
             // G4cerr << G4endl;
@@ -364,11 +377,15 @@ namespace Cosmic {
             kinetic_energy_initial = electron_initial_4vec->getT() - electron_initial_4vec->mag();
             kinetic_energy_final = electron_final_4vec->getT() - electron_final_4vec->mag();
 
-            // G4cerr << "initial " << kinetic_energy_initial <<" " <<1000.*(electron_initial_4vec->getV().theta()) <<"
-            // " << electron_initial_4vec->getV().phi() << G4endl; G4cerr << "final " << kinetic_energy_final  << " "
+            kinetic_energy_initial = electron_initial_4vec->getT();
+            kinetic_energy_final = electron_final_4vec->getT();
+
+            // G4cerr << "initial " << kinetic_energy_initial <<" " <<1000.*(electron_initial_4vec->getV().theta())
+            // <<" " << electron_initial_4vec->getV().phi() << G4endl;
+            // G4cerr << "final " << kinetic_energy_final  << " "
             // <<1000.*(electron_final_4vec->getV().theta()) <<" " << electron_final_4vec->getV().phi() << G4endl;
-            //  G4cerr << "Egamma " << Egamma << G4endl;
-            //  G4cerr << G4endl;
+            // G4cerr << "Egamma " << Egamma << G4endl;
+            // G4cerr << G4endl;
             // G4cerr << G4endl;
 
             // delete fGenbosClass;
@@ -385,6 +402,13 @@ namespace Cosmic {
             fGeneratorActionTaggSys->SetXXCell(xx_cell);
             fGeneratorActionTaggSys->SetYYCell(yy_cell);
             fGeneratorActionTaggSys->SetZZCell(zz_cell);
+
+            // fGeneratorActionTaggSys->alpha_GEM = 0.;
+            fGeneratorActionTaggSys->alpha_GEM = alpha0_GEM;
+            // fGeneratorActionTaggSys->alpha_GEM = electron_final_4vec->getV().theta();
+
+            // G4cerr << " alpha_GEM = " << fGeneratorActionTaggSys->alpha_GEM << " " <<
+            // electron_final_4vec->getV().theta() << G4endl;
 
             fGeneratorActionTaggSys->GenerateElectronGEM(anEvent);
             auto fParticleGun2 = (fGeneratorActionTaggSys->GetParticleGun());
