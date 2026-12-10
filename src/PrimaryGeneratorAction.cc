@@ -105,9 +105,9 @@ namespace Cosmic {
         gunMessenger = new PrimaryGeneratorMessenger(this); // Вызов конструктора для класса пользовательского ввода
 
 
-        electron_initial_4vec = new G4LorentzVector();
-        deuteron_initial_4vec = new G4LorentzVector();
-        electron_final_4vec = new G4LorentzVector();
+        electron_initial_4vec = new G4LorentzVector(G4ThreeVector(0., 0., 0.), 0.);
+        deuteron_initial_4vec = new G4LorentzVector(G4ThreeVector(0., 0., 0.), 0.);
+        electron_final_4vec = new G4LorentzVector(G4ThreeVector(0., 0., 0.), 0.);
 
         fRandomDirection = true;
         fRandomDirection_cosmic = true;

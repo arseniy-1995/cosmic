@@ -115,6 +115,8 @@ namespace Cosmic {
             // genbos_start_(&FileNum);
             //  genbos_start_(&FileNum);
             // genbos_targ_(&target_type);
+            genbos_start(&FileNum[threadID]);
+            genbos_targ(&target_type[threadID]);
             genbos_beam(&n, &EgMean, &EgWidht);
 
             //  genbos_targ_(&target_type);
@@ -303,8 +305,11 @@ namespace Cosmic {
 
         G4int GenbosBool;
 
-        G4LorentzVector particle_genbos_4vec;
-        G4LorentzVector deuteron_initial_4vec;
+        G4LorentzVector particle_genbos_4vec = G4LorentzVector(G4ThreeVector(0., 0., 0.), 0.); // для одной частицы
+        G4LorentzVector particle_all_genbos_4vec = G4LorentzVector(G4ThreeVector(0., 0., 0.), 0.); // для всех частиц
+        G4LorentzVector deuteron_initial_4vec = G4LorentzVector(G4ThreeVector(0., 0., 0.), 0.);
+        G4LorentzVector proton_initial_4vec = G4LorentzVector(G4ThreeVector(0., 0., 0.), 0.);
+        G4LorentzVector neutron_initial_4vec = G4LorentzVector(G4ThreeVector(0., 0., 0.), 0.);
 
         G4ParticleGun *fParticleGun = nullptr; // G4 particle gun
 

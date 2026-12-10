@@ -58,9 +58,21 @@ namespace Cosmic {
         G4int nofParticles = 1;
         fParticleGun = new G4ParticleGun(nofParticles);
 
+        fGeneratorActionTaggSys = new ClassGeneratorActionTaggSys();
+
+        // мишени
+
         G4double kinetic_energy_deuteron = 0.;
         deuteron_initial_4vec.setVect(G4ThreeVector(0., 0., 0.));
         deuteron_initial_4vec.setE(kinetic_energy_deuteron + Md * MeV);
+
+        G4double kinetic_energy_proton = 0.;
+        proton_initial_4vec.setVect(G4ThreeVector(0., 0., 0.));
+        proton_initial_4vec.setE(kinetic_energy_proton + Mp * MeV);
+
+        G4double kinetic_energy_neutron = 0.;
+        neutron_initial_4vec.setVect(G4ThreeVector(0., 0., 0.));
+        neutron_initial_4vec.setE(kinetic_energy_neutron + Mn * MeV);
 
         // particle_genbos_4vec = new G4LorentzVector();
 
@@ -112,8 +124,10 @@ namespace Cosmic {
 
             G4float EgMean = (EgMax / GeV + EgMin / GeV) / 2.;
             G4float EgWidht = (EgMax / GeV - EgMin / GeV) / 2.;
+
             genbos_targ(&target_type[threadID]);
             genbos_beam(&n, &EgMean, &EgWidht);
+            // genbos_targ(&target_type[threadID]);
 
 #endif // GENBOS
 
@@ -122,6 +136,8 @@ namespace Cosmic {
             PrepareNames();
 
             DoRandomize();
+
+            // genbos_start(&FileNum[threadID]);
 
             // fGenbosClass = new GenbosClass(&FileNum);
 
@@ -154,6 +170,9 @@ namespace Cosmic {
         G4ParticleDefinition *particle;
         G4ParticleMomentum Momentum;
 
+        particle_genbos_4vec = G4LorentzVector(G4ThreeVector(0., 0., 0), 0.);
+        particle_all_genbos_4vec = G4LorentzVector(G4ThreeVector(0., 0., 0), 0.);
+
         G4int qq = 0;
 
         while (qq != 3)
@@ -169,6 +188,11 @@ namespace Cosmic {
             //     genbos_targ_(&target); // обязательно нужно задать мишень свободный водород
             //
             // }
+
+            // G4int target;
+            //      target = 2;
+            //
+            // genbos_targ(&target);
 
             G4AutoLock lock(&aMutex);
             genbos_event(&fefot[threadID], &fnreac[threadID], &fnp[threadID], fid[threadID].data(),
@@ -230,9 +254,9 @@ namespace Cosmic {
         // G4cout<<"**** Eg="<<Egamma<<"  np="<<np<<G4endl;
 
 
-        electron_initial_4vec += deuteron_initial_4vec;
+        // electron_initial_4vec += deuteron_initial_4vec;
 
-        electron_final_4vec = electron_initial_4vec;
+        // electron_final_4vec = electron_initial_4vec;
 
         // electron_final_4vec = electron_initial_4vec + deuteron_initial_4vec;
 
@@ -265,7 +289,9 @@ namespace Cosmic {
 
             // electron_final_4vec->operator-=particle_genbos_4vec;
             // electron_final_4vec->operator-=(particle_genbos_4vec->);
-            electron_final_4vec -= particle_genbos_4vec;
+            // electron_final_4vec -= particle_genbos_4vec;
+
+            particle_all_genbos_4vec += particle_genbos_4vec;
 
 #ifndef isGENforTAGG
             fParticleGun->SetParticleEnergy(kinetic_energy);
@@ -293,6 +319,24 @@ namespace Cosmic {
 #endif
             //     delete particleGun;
         }
+
+        // particle_all_genbos_4vec += proton_initial_4vec + electron_initial_4vec;
+
+        electron_final_4vec = (electron_initial_4vec + neutron_initial_4vec - particle_all_genbos_4vec);
+
+        // G4double kinetic_energy = particle_all_genbos_4vec.getT() - particle_all_genbos_4vec.mag();
+        //
+        // G4cerr << " " << kinetic_energy <<" " << particle_all_genbos_4vec.getT() << " " <<
+        // particle_all_genbos_4vec.mag() << G4endl; G4cerr << " " <<1000.*(particle_all_genbos_4vec.getV().theta()) <<"
+        // " << particle_all_genbos_4vec.getV().phi() << G4endl; G4cerr << "Egamma " << Egamma << G4endl; G4cerr <<
+        // G4endl; G4cerr << G4endl;
+
+        G4double kinetic_energy = electron_final_4vec.getT() - electron_final_4vec.mag();
+
+        // G4cerr << " " << kinetic_energy <<" " << electron_final_4vec.getT() << " " <<  electron_final_4vec.mag() <<
+        // G4endl; G4cerr << " " <<1000.*(electron_final_4vec.getV().theta()) <<" " << electron_final_4vec.getV().phi()
+        // << G4endl; G4cerr << "Egamma " << Egamma << G4endl; G4cerr << "Ebeam_final " << Ebeam0 * MeV - Egamma <<
+        // G4endl; G4cerr << G4endl; G4cerr << G4endl;
     }
 
     //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
